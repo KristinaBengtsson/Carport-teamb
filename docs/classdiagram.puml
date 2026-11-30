@@ -2,187 +2,68 @@
 !pragma layout smetana
 left to right direction
 
-
 abstract class User {
-- id : int
+- userId : int
 - name : String
 - mail : String
 - phoneNumber : String
 - address : String
 - password : String
-- userType : String
-+ getId() : int
+- userType : UserType
++ getUserId() : int
 + getName() : String
 + getMail() : String
 + getPhoneNumber() : String
 + getAddress() : String
 + getPassword() : String
-+ getUserType() : String
-+ setId(id : int) : void
++ getUserType() : UserType
++ setUserId(userId : int) : void
 + setName(name : String) : void
 + setMail(mail : String) : void
 + setPhoneNumber(phoneNumber : String) : void
 + setAddress(address : String) : void
 + setPassword(password : String) : void
-+ setUserType(userType : String) : void
-}
-
-class Admin extends Seller {
-
-}
-
-class Seller extends User {
-
++ setUserType(userType : UserType) : void
 }
 
 class Customer extends User {
+}
 
+class Seller extends User {
+}
+
+class Admin extends Seller {
 }
 
 class Order {
-- id : int
-- paymentId : int
+- orderId : int
+- customer : Customer
+- seller : Seller
 - carport : Carport
-- sellerId : int
+- payment : Payment
 - status : OrderStatus
 - totalPrice : double
 - date : LocalDateTime
-+ getId() : int
-+ getPaymentId() : int
++ getOrderId() : int
++ getCustomer() : Customer
++ getSeller() : Seller
 + getCarport() : Carport
-+ calculateTotalPrice() : double
-+ getSellerId() : int
++ getPayment() : Payment
 + getStatus() : OrderStatus
 + getTotalPrice() : double
 + getDate() : LocalDateTime
-+ setId(id : int) : void
-+ setPaymentId(paymentId : int) : void
++ calculateTotalPrice() : double
++ setOrderId(orderId : int) : void
++ setCustomer(customer : Customer) : void
++ setSeller(seller : Seller) : void
 + setCarport(carport : Carport) : void
-+ setSellerId(sellerId : int) : void
++ setPayment(payment : Payment) : void
 + setStatus(status : OrderStatus) : void
 + setTotalPrice(totalPrice : double) : void
 + setDate(date : LocalDateTime) : void
 }
-/'
-class Offer {
-- id : int
-- orderId : int
-- sellerId : int
-- status : String
-- price : double
-- date: LocalDateTime
-+ getId() : int
-+ getOrderId() : int
-+ getSellerId() : int
-+ getStatus() : String
-+ getPrice() : double
-+ getDate() : LocalDateTime
-+ setId() : void
-+ setOrderId() : void
-+ setSellerId() : void
-+ setStatus() : void
-+ setPrice() : void
-+ setDate() : void
-}
-'/
 
-class Carport {
-- id : int
-- length : int
-- width : int
-- height : int
-- partsList : PartsList
-+ getId() : int
-+ getLength() : int
-+ getWidth() : int
-+ getHeight() : int
-+ getPartsList() : List<PartsList>
-+ setId(id : int) : void
-+ setLength(length : int) : void
-+ setWidth(width : int) : void
-+ setHeight(height : int) : void
-+ setPartsList(partsList : PartsList) : void
-}
-
-abstract class Material {
-- id : int
-- type : String
-- price : double
-- length : int
-- width : int
-- height : int
-+ getId() : int
-+ getType() : String
-+ getPrice() : double
-+ getLength() : int
-+ getWidth() : int
-+ getHeight() : int
-+ setId(id : int) : void
-+ setType(type : String) : void
-+ setPrice(price : double) : void
-+ setLength(length : int) : void
-+ setWidth(width : int) : void
-+ setHeight(height : int) : void
-}
-
-class Post extends Material {
-
-}
-
-class FasciaBoard extends Material{
-
-}
-
-class Beam extends Material {
-
-}
-
-class Rafter extends Material {
-
-}
-
-class RoofPanel extends Material {
-
-}
-
-/' last priority '/
-class Payment {
-- id : int
-- dateAndTime : LocalDateTime
-- cardholderName : String
-- cardType : CardType
-- cardExpiryMonth : int
-- cardExpiryYear : int
-- cardsLastFourDigits : int
-- paymentStatus : PaymentStatus
-+ getId() : int
-+ getDateAndTime() : LocalDateTime
-+ getCardholderName() : String
-+ getCardType() : enum
-+ getCardExpiryMonth() : int
-+ getCardExpiryYear() : int
-+ getCardsLastFourDigits() : int
-+ getPaymentStatus() : PaymentStatus
-+ setId(id : int) : void
-+ setDateAndTime(dateAndTime : LocalDateTime) : void
-+ setCardholderName(cardholderName : String) : void
-+ setCardType(cardType : CardType) : void
-+ setCardExpiryMonth(cardExpiryMonth : int) : void
-+ setCardExpiryYear(cardExpiryYear : int) : void
-+ setCardsLastFourDigits(cardsLastFourDigits : int) : void
-+ setPaymentStatus(paymentStatus : PaymentStatus) : void
-}
-
-enum CardType {
-VISA
-MASTERCARD
-}
-enum PaymentStatus {
-PENDING
-PAID
-FAILED
-}
-enum OrderStatus{
+enum OrderStatus {
 NEW
 PROCESSING
 PENDING
@@ -191,40 +72,141 @@ ACCEPTED
 COMPLETED
 }
 
-class PartsList{
-- id : int
+class Carport {
+- carportId : int
+- length : int
+- width : int
+- height : int
+- partsList : PartsList
++ getCarportId() : int
++ getLength() : int
++ getWidth() : int
++ getHeight() : int
++ getPartsList() : PartsList
++ setCarportId(carportId : int) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
++ setPartsList(partsList : PartsList) : void
+}
+
+class PartsList {
+- partsListId : int
 - lines : List<PartsListLine>
++ getPartsListId() : int
 + getLines() : List<PartsListLine>
 + addLine(line : PartsListLine) : void
 + getTotalPrice() : double
++ setPartsListId(partsListId : int) : void
 }
 
 class PartsListLine {
-- id : int
+- partsListLineId : int
 - material : Material
 - quantity : int
 - description : String
-+ getId() : int
++ getPartsListLineId() : int
 + getMaterial() : Material
 + getQuantity() : int
 + getDescription() : String
 + calculateLinePrice() : double
-+ setId(id : int) : void
++ setPartsListLineId(partsListLineId : int) : void
 + setMaterial(material : Material) : void
 + setQuantity(quantity : int) : void
 + setDescription(description : String) : void
 }
 
-User "1 " *-- "* " Order
-Order "1 " *-- "1 " Carport
-Carport "1 " *-- "1 " PartsList
-PartsList "1 " *-- "*" PartsListLine
-PartsListLine " *" --> " 1" Material
-Order "   1" *-- "1" Payment
-OrderStatus -- Order
-CardType -- Payment
-PaymentStatus -- Payment
+abstract class Material {
+- materialId : int
+- type : String
+- price : double
+- length : int
+- width : int
+- height : int
++ getMaterialId() : int
++ getType() : String
++ getPrice() : double
++ getLength() : int
++ getWidth() : int
++ getHeight() : int
++ setMaterialId(materialId : int) : void
++ setType(type : String) : void
++ setPrice(price : double) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
+}
 
+class Post extends Material {
+}
 
+class FasciaBoard extends Material {
+}
+
+class Beam extends Material {
+}
+
+class Rafter extends Material {
+}
+
+class RoofPanel extends Material {
+}
+
+class Payment {
+- paymentId : int
+- dateAndTime : LocalDateTime
+- cardholderName : String
+- cardType : CardType
+- cardExpiryMonth : int
+- cardExpiryYear : int
+- cardsLastFourDigits : String
+- paymentStatus : PaymentStatus
++ getPaymentId() : int
++ getDateAndTime() : LocalDateTime
++ getCardholderName() : String
++ getCardType() : CardType
++ getCardExpiryMonth() : int
++ getCardExpiryYear() : int
++ getCardsLastFourDigits() : String
++ getPaymentStatus() : PaymentStatus
++ setPaymentId(paymentId : int) : void
++ setDateAndTime(dateAndTime : LocalDateTime) : void
++ setCardholderName(cardholderName : String) : void
++ setCardType(cardType : CardType) : void
++ setCardExpiryMonth(cardExpiryMonth : int) : void
++ setCardExpiryYear(cardExpiryYear : int) : void
++ setCardsLastFourDigits(cardsLastFourDigits : String) : void
++ setPaymentStatus(paymentStatus : PaymentStatus) : void
+}
+
+enum CardType {
+VISA
+MASTERCARD
+}
+
+enum PaymentStatus {
+PENDING
+PAID
+FAILED
+}
+
+enum UserType{
+CUSTOMER
+SELLER
+ADMIN
+}
+
+Customer "1" -- "*" Order : places >
+Seller "0..1" -- "*" Order : handles >
+Order "1" *-- "1" Carport
+Order "1" *-- "1" Payment
+Carport "1" *-- "1" PartsList
+PartsList "1" *-- "*" PartsListLine
+PartsListLine "*" --> "1" Material
+
+Order -- OrderStatus
+Payment -- CardType
+Payment -- PaymentStatus
+UserType -- User
 
 @enduml
