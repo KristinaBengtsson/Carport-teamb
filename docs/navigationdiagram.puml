@@ -1,0 +1,58 @@
+@startuml
+
+Forside --> Login : log ind /\n bestil carport
+Login --> OpretBruger : ny bruger
+OpretBruger --> Profil : bruger oprettet
+
+state "Opret bruger" as OpretBruger
+
+state Kunde {
+  state "Profil" as Profil
+  state "Bestil carport" as Bestil
+  state "Bestilling modtaget" as Kvittering
+  state "Min ordre" as MinOrdre : se tilbud\naccepter / afvis\nannuller\nse stykliste(efter gennemført betaling)
+  state Betaling
+  state "Betaling gennemført" as BetalingOK
+  state "Betaling afvist" as BetalingFEJL
+
+  Profil --> Bestil : bestil carport
+  Bestil --> Kvittering : send
+  Kvittering --> MinOrdre
+  Profil --> MinOrdre : se ordre
+  MinOrdre --> Betaling : accepter
+  Betaling --> BetalingOK : betal
+  BetalingOK --> MinOrdre
+  Betaling --> BetalingFEJL : betal
+  BetalingFEJL --> Betaling
+}
+
+state "Sælger" as Saelger {
+  state Ordreliste : tildelte ordre\nledige ordrer
+  state "Ordredetaljer" as SaelgerOrdre : tag ordre\njuster pris\nsend tilbud
+
+  Ordreliste --> SaelgerOrdre : vælg ordre
+  SaelgerOrdre --> Ordreliste : tilbage
+}
+
+state Admin {
+  state "Oversigt" as Oversigt
+  state "Alle Ordrer" as AlleOrdrer
+  state "Ordredetaljer" as Ordredetaljer : tildel sælger\nskift sælger
+  state Materialepriser : ret priser
+
+
+  Oversigt --> AlleOrdrer
+  AlleOrdrer --> Ordredetaljer : vælg ordre
+  Ordredetaljer --> AlleOrdrer : tilbage
+  Oversigt --> Materialepriser
+  Materialepriser --> Oversigt : tilbage
+}
+
+Login --> Profil
+Login --> Ordreliste
+Login --> Oversigt
+
+Kunde --> Forside : log ud
+Saelger --> Forside : log ud
+Admin --> Forside : log ud
+@enduml
