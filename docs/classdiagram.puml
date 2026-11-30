@@ -18,13 +18,13 @@ abstract class User {
 + getAddress() : String
 + getPassword() : String
 + getUserType() : String
-+ setId() : void
-+ setName() : void
-+ setMail() : void
-+ setPhoneNumber() : void
-+ setAddress() : void
-+ setPassword() : void
-+ setUserType() : void
++ setId(id : int) : void
++ setName(name : String) : void
++ setMail(mail : String) : void
++ setPhoneNumber(phoneNumber : String) : void
++ setAddress(address : String) : void
++ setPassword(password : String) : void
++ setUserType(userType : String) : void
 }
 
 class Admin extends Seller {
@@ -41,25 +41,28 @@ class Customer extends User {
 
 class Order {
 - id : int
+- paymentId : int
 - carport : Carport
 - sellerId : int
-- status : String
+- status : OrderStatus
 - totalPrice : double
 - date : LocalDateTime
 + getId() : int
-+ getCarport() : List<Carport>
++ getPaymentId() : int
++ getCarport() : Carport
++ calculateTotalPrice() : double
 + getSellerId() : int
-+ getStatus() : String
++ getStatus() : OrderStatus
 + getTotalPrice() : double
 + getDate() : LocalDateTime
-+ setId() : void
-+ setCarport() : void
-+ setSellerId() : void
-+ setStatus() : void
-+ setTotalPrice() : void
-+ setDate() : void
++ setId(id : int) : void
++ setPaymentId(paymentId : int) : void
++ setCarport(carport : Carport) : void
++ setSellerId(sellerId : int) : void
++ setStatus(status : OrderStatus) : void
++ setTotalPrice(totalPrice : double) : void
++ setDate(date : LocalDateTime) : void
 }
-
 /'
 class Offer {
 - id : int
@@ -94,11 +97,11 @@ class Carport {
 + getWidth() : int
 + getHeight() : int
 + getPartsList() : List<PartsList>
-+ setId() : void
-+ setLength() : void
-+ setWidth() : void
-+ setHeight() : void
-+ setPartsList() : void
++ setId(id : int) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
++ setPartsList(partsList : PartsList) : void
 }
 
 abstract class Material {
@@ -114,12 +117,12 @@ abstract class Material {
 + getLength() : int
 + getWidth() : int
 + getHeight() : int
-+ setId() : void
-+ setType() : void
-+ setPrice() : void
-+ setLength() : void
-+ setWidth() : void
-+ setHeight() : void
++ setId(id : int) : void
++ setType(type : String) : void
++ setPrice(price : double) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
 }
 
 class Post extends Material {
@@ -144,18 +147,83 @@ class RoofPanel extends Material {
 
 /' last priority '/
 class Payment {
-
+- id : int
+- dateAndTime : LocalDateTime
+- cardholderName : String
+- cardType : CardType
+- cardExpiryMonth : int
+- cardExpiryYear : int
+- cardsLastFourDigits : int
+- paymentStatus : PaymentStatus
++ getId() : int
++ getDateAndTime() : LocalDateTime
++ getCardholderName() : String
++ getCardType() : enum
++ getCardExpiryMonth() : int
++ getCardExpiryYear() : int
++ getCardsLastFourDigits() : int
++ getPaymentStatus() : PaymentStatus
++ setId(id : int) : void
++ setDateAndTime(dateAndTime : LocalDateTime) : void
++ setCardholderName(cardholderName : String) : void
++ setCardType(cardType : CardType) : void
++ setCardExpiryMonth(cardExpiryMonth : int) : void
++ setCardExpiryYear(cardExpiryYear : int) : void
++ setCardsLastFourDigits(cardsLastFourDigits : int) : void
++ setPaymentStatus(paymentStatus : PaymentStatus) : void
 }
 
-class PartsList {
+enum CardType {
+VISA
+MASTERCARD
+}
+enum PaymentStatus {
+PENDING
+PAID
+FAILED
+}
+enum OrderStatus{
+NEW
+PROCESSING
+PENDING
+CANCELLED
+ACCEPTED
+COMPLETED
+}
 
+class PartsList{
+- id : int
+- lines : List<PartsListLine>
++ getLines() : List<PartsListLine>
++ addLine(line : PartsListLine) : void
++ getTotalPrice() : double
+}
+
+class PartsListLine {
+- id : int
+- material : Material
+- quantity : int
+- description : String
++ getId() : int
++ getMaterial() : Material
++ getQuantity() : int
++ getDescription() : String
++ calculateLinePrice() : double
++ setId(id : int) : void
++ setMaterial(material : Material) : void
++ setQuantity(quantity : int) : void
++ setDescription(description : String) : void
 }
 
 User "1 " *-- "* " Order
 Order "1 " *-- "1 " Carport
 Carport "1 " *-- "1 " PartsList
-PartsList "1 " *-- "* " Material
-
+PartsList "1 " *-- "*" PartsListLine
+PartsListLine " *" --> " 1" Material
+Order "   1" *-- "1" Payment
+OrderStatus -- Order
+CardType -- Payment
+PaymentStatus -- Payment
 
 
 
