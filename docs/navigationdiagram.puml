@@ -1,4 +1,5 @@
 @startuml
+!pragma layout smetana
 
 Forside --> Login : log ind /\n bestil carport
 Login --> OpretBruger : ny bruger
