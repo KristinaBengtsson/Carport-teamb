@@ -7,7 +7,6 @@ public class Carport {
     private int height;
     private PartsList partsList;
     public Carport(){
-
     }
 
     public int getCarportId() {
