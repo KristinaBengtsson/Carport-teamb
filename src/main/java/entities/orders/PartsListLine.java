@@ -1,6 +1,6 @@
-package entities;
+package entities.orders;
 
-import jakarta.servlet.http.Part;
+import entities.materials.Material;
 
 public class PartsListLine {
 

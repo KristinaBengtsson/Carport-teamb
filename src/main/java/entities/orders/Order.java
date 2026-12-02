@@ -1,5 +1,7 @@
-package entities;
+package entities.orders;
 
+import entities.users.Customer;
+import entities.users.Seller;
 import enums.OrderStatus;
 
 import java.time.LocalDateTime;
