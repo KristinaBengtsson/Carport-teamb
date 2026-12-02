@@ -1,8 +1,43 @@
 package persistence;
 
+import entities.users.User;
+import exceptions.DatabaseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.sql.*;
+
 public class UserMapper {
 
+    private ConnectionPool connectionPool;
+    private static final Logger logger = LoggerFactory.getLogger(UserMapper.class);
 
+    public UserMapper(ConnectionPool connectionPool) {
+        this.connectionPool = connectionPool;
+    }
+
+    public User createUser(User user) throws DatabaseException {
+        String sql = "INSERT INTO users (name, email, password, phone_number,) VALUES (?, ?, ?, ?, ?)";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, user.getName());
+            ps.setString(2, user.getEmail());
+            ps.setString(3, user.getPassword());
+            ps.setString(4, user.getPhoneNumber());
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    user.setUserId(rs.getInt("user_id"));
+                } else {
+                    throw new DatabaseException("Brugeren kunne ikke oprettes");
+                }
+            }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+            throw new DatabaseException("Brugeren blev ikke gemt");
+        }
+        return user;
+    }
 
 
 

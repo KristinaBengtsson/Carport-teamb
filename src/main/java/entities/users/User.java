@@ -6,18 +6,20 @@ public abstract class User {
 
     private int userId;
     private String name;
+    private String email;
     private String phoneNumber;
     private String address;
     private String password;
     private UserType userType;
 
-    public User(int userId, UserType userType, String password, String address, String phoneNumber, String name) {
+    public User(int userId, String name, String email, String phoneNumber, String address, String password, UserType userType) {
         this.userId = userId;
-        this.userType = userType;
-        this.password = password;
-        this.address = address;
-        this.phoneNumber = phoneNumber;
         this.name = name;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.address = address;
+        this.password = password;
+        this.userType = userType;
     }
 
     public int getUserId() {
@@ -42,6 +44,14 @@ public abstract class User {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPassword() {
