@@ -1,7 +1,5 @@
 package entities;
 
-import jakarta.servlet.http.Part;
-
 import java.util.List;
 
 public class PartsList {
