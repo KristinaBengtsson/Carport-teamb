@@ -13,7 +13,7 @@ CREATE TABLE users (
     user_id     SERIAL PRIMARY KEY,
     name        VARCHAR(100) NOT NULL,
     email       VARCHAR(100) NOT NULL UNIQUE,
-    phone       VARCHAR(20),
+    phone_number       VARCHAR(20),
     address     VARCHAR(200),
     password    VARCHAR(60)  NOT NULL, -- bCrypt
     role        VARCHAR(20)  NOT NULL DEFAULT 'customer'
