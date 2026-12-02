@@ -16,14 +16,17 @@ public class UserMapper {
         this.connectionPool = connectionPool;
     }
 
+
     public User createUser(User user) throws DatabaseException {
-        String sql = "INSERT INTO users (name, email, password, phone_number,) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password, phone_number, address, role) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
             ps.setString(3, user.getPassword());
             ps.setString(4, user.getPhoneNumber());
+            ps.setString(5, user.getAddress());
+            ps.setString(6, user.getUserType().name().toLowerCase());
             ps.executeUpdate();
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
@@ -38,6 +41,9 @@ public class UserMapper {
         }
         return user;
     }
+
+
+
 
 
 
