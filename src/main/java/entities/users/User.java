@@ -7,9 +7,9 @@ public abstract class User {
     private int userId;
     private String name;
     private String email;
+    private String password;
     private String phoneNumber;
     private String address;
-    private String password;
     private UserType userType;
 
     public User(int userId, String name, String email, String phoneNumber, String address, String password, UserType userType) {
@@ -20,6 +20,15 @@ public abstract class User {
         this.address = address;
         this.password = password;
         this.userType = userType;
+    }
+
+
+    public User(String name, String email, String password, String phoneNumber, String address) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+        this.phoneNumber = phoneNumber;
+        this.address = address;
     }
 
     public int getUserId() {
