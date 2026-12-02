@@ -1,4 +1,5 @@
 import configuration.ThymeleafConfig;
+import controllers.UserController;
 import io.javalin.Javalin;
 import io.javalin.rendering.template.JavalinThymeleaf;
 import persistence.ConnectionPool;
@@ -17,6 +18,9 @@ public class Main {
         Javalin.create(config -> {
             config.staticFiles.add("/public");
             config.fileRenderer(new JavalinThymeleaf(ThymeleafConfig.templateEngine()));
+            UserController userController = new UserController(connectionPool);
+
+            userController.setRoutes(config);
 
 
         }).start(7070);
