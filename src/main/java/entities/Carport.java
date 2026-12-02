@@ -6,7 +6,27 @@ public class Carport {
     private int width;
     private int height;
     private PartsList partsList;
+
+
     public Carport(){
+    }
+    public Carport(int length, int width, int height){
+        this(0, length, width, height);
+    }
+    public Carport(int carportId, int length, int width, int height){
+        this.carportId = carportId;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+        this.partsList = new PartsList();
+    }
+
+    public Carport(int carportId, int length, int width, int height, PartsList partsList){
+        this.carportId = carportId;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+        this.partsList = partsList;
     }
 
     public int getCarportId() {
