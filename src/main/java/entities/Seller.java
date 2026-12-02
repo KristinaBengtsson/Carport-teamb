@@ -4,7 +4,7 @@ import enums.UserType;
 
 public class Seller extends User {
 
-    public Seller(int userId, UserType userType, String password, String address, String phoneNumber, String name) {
-        super(userId, userType, password, address, phoneNumber, name);
+    public Seller(int sellerId, UserType userType, String password, String address, String phoneNumber, String name) {
+        super(sellerId, userType, password, address, phoneNumber, name);
     }
 }
