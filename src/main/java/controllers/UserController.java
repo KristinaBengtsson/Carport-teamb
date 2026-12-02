@@ -13,5 +13,16 @@ public class UserController {
 
 public void setRoutes(JavalinConfig config){
     config.routes.get("/", ctx -> ctx.render("frontpage.html"));
-}
+
+
+   }
+
+
+
+
+
+
+
+
+
 }
