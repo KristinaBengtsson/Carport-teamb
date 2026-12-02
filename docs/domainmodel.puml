@@ -1,5 +1,6 @@
 @startuml
 !pragma layout smetana
+left to right direction
 
 object Kunde
 Kunde : navn
