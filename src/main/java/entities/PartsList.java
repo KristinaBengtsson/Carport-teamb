@@ -1,5 +1,7 @@
 package entities;
 
+import jakarta.servlet.http.Part;
+
 import java.util.List;
 
 public class PartsList {
@@ -8,7 +10,19 @@ public class PartsList {
     private double totalPrice;
 
     public PartsList(){
+    }
 
+    public PartsList(List<PartsListLine> lines){
+        this(0, lines);
+    }
+    public PartsList(int partsListId, List<PartsListLine> lines){
+        this.partsListId = partsListId;
+        this.lines = lines;
+    }
+    public PartsList(int partsListId, List<PartsListLine> lines, double totalPrice){
+        this.partsListId = partsListId;
+        this.lines = lines;
+        this.totalPrice = totalPrice;
     }
 
     public int getPartsListId() {
