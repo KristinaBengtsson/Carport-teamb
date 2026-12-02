@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Administrér ordrer og sælgertildelinger hos Fog.">
+    <title>Alle ordrer · Fog Administration</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<section class="page admin-page">
+    <header class="site-header">
+        <div class="service"><span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span></div>
+        <nav class="nav">
+            <a class="logo" href="admin-orders.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+            <div class="menu-actions">
+                <a href="admin-orders.html">Overblik</a>
+                <a class="active" href="admin-orders.html">Alle ordrer</a>
+                <a href="admin-material-prices.html">Materialepriser</a>
+                <span>Administrator</span>
+                <a class="button outline" href="frontpage.html">Log ud</a>
+            </div>
+        </nav>
+    </header>
+    <main class="content admin-content">
+        <p class="crumb">ADMINISTRATION　/　ALLE ORDRER</p>
+        <h1>Alle ordrer</h1>
+        <p class="lead">Overblik på tværs af sælgere – fra nye bestillinger til afsluttede projekter.</p>
+        <div class="admin-metrics">
+            <article><strong>8</strong><span>Ordrer i alt</span></article>
+            <article><strong>3</strong><span>Uden sælger</span></article>
+            <article><strong>4</strong><span>Igangværende</span></article>
+            <article><strong>1</strong><span>Afsluttet</span></article>
+        </div>
+        <form class="admin-filters" action="admin-orders.html">
+            <div class="filter-grid">
+                <label>Søg efter ordre eller kunde<input type="search" placeholder="Ordrenr. eller kundenavn"></label>
+                <label>Status<select><option>Alle statusser</option><option>Ny</option><option>Under behandling</option><option>Tilbud sendt</option><option>Betalt</option><option>Afsluttet</option></select></label>
+                <label>Sælger<select><option>Alle sælgere</option><option>Ingen sælger</option><option>Mette Sørensen</option><option>Lars Holm</option></select></label>
+                <button type="submit">Anvend filtre</button>
+            </div>
+            <small>Viser 8 af 8 ordrer　·　Inkluderer afsluttede ordrer　　<a href="admin-orders.html">Nulstil filtre</a></small>
+        </form>
+        <div class="title-row admin-table-title"><h2>Ordreoversigt</h2><a class="button primary" href="admin-orders.html">Gem tildelinger</a></div>
+        <div class="table-scroll admin-orders-table">
+            <table>
+                <thead><tr><th>Ordrenr.</th><th>Dato</th><th>Kunde</th><th>Status ↑</th><th>Betaling</th><th>Pris inkl. moms</th><th>Sælger <span class="symbol">↕</span></th></tr></thead>
+                <tbody>
+                <tr><td><strong>#1045</strong></td><td>01.12.2026</td><td>Liv Pedersen</td><td><span class="status">Ny</span></td><td>Ikke betalt</td><td>–</td><td><select aria-label="Sælger for ordre 1045"><option>Ingen sælger</option><option>Mette Sørensen</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1044</strong></td><td>01.12.2026</td><td>Jonas Nielsen</td><td><span class="status">Ny</span></td><td>Ikke betalt</td><td>–</td><td><select aria-label="Sælger for ordre 1044"><option>Ingen sælger</option><option>Mette Sørensen</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1041</strong></td><td>28.11.2026</td><td>Anders Jensen</td><td><span class="status">Ny</span></td><td>Ikke betalt</td><td>–</td><td><select aria-label="Sælger for ordre 1041"><option>Ingen sælger</option><option>Mette Sørensen</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1038</strong></td><td>24.11.2026</td><td>Anders Jensen</td><td><span class="status">Under behandling</span></td><td>Ikke betalt</td><td>–</td><td><select aria-label="Sælger for ordre 1038"><option selected>Mette Sørensen</option><option>Ingen sælger</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1042</strong></td><td>01.12.2026</td><td>Anders Jensen</td><td><span class="status offer">Tilbud sendt</span></td><td>Ikke betalt</td><td>24.995,00 kr.</td><td><select aria-label="Sælger for ordre 1042"><option selected>Mette Sørensen</option><option>Ingen sælger</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1040</strong></td><td>27.11.2026</td><td>Sofie Larsen</td><td><span class="status accepted">Accepteret</span></td><td>Afventer</td><td>31.995,00 kr.</td><td><select aria-label="Sælger for ordre 1040"><option selected>Mette Sørensen</option><option>Ingen sælger</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1036</strong></td><td>20.11.2026</td><td>Henrik Madsen</td><td><span class="status paid">Betalt</span></td><td>Betalt</td><td>27.495,00 kr.</td><td><select aria-label="Sælger for ordre 1036"><option selected>Mette Sørensen</option><option>Ingen sælger</option><option>Lars Holm</option></select></td></tr>
+                <tr><td><strong>#1031</strong></td><td>12.11.2026</td><td>Peter Hansen</td><td><span class="status paid">Afsluttet</span></td><td>Betalt</td><td>21.995,00 kr.</td><td><select aria-label="Sælger for ordre 1031"><option selected>Lars Holm</option><option>Ingen sælger</option><option>Mette Sørensen</option></select></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted admin-help">Skift sælger direkte på en ordre, og vælg “Gem tildelinger”. Klik på Status eller Sælger for at ændre sorteringen.</p>
+    </main>
+    <footer class="footer"><div><strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small></div><span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+</section>
+</body>
+</html>
