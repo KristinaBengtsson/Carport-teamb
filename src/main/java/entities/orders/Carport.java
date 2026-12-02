@@ -1,4 +1,4 @@
-package entities;
+package entities.orders;
 
 public class Carport {
     private int carportId;

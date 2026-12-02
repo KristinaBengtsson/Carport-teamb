@@ -1,4 +1,4 @@
-package entities;
+package entities.materials;
 
 public abstract class Material {
     private int materialId;

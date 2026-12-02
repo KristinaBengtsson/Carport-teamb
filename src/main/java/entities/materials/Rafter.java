@@ -1,4 +1,4 @@
-package entities;
+package entities.materials;
 
 public class Rafter extends Material {
 

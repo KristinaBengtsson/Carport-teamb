@@ -1,4 +1,4 @@
-package entities;
+package entities.materials;
 
 public class FasciaBoard extends Material {
 
