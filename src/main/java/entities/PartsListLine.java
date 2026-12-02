@@ -1,5 +1,7 @@
 package entities;
 
+import jakarta.servlet.http.Part;
+
 public class PartsListLine {
 
     private int partsListLineId;
@@ -7,7 +9,15 @@ public class PartsListLine {
     private int quantity;
     private String description;
 
-    public PartsListLine(){
+
+    public PartsListLine(Material material, int quantity, String description){
+        this(0, material, quantity, description);
+    }
+    public PartsListLine(int partsListLineId, Material material, int quantity, String description){
+        this.partsListLineId = partsListLineId;
+        this.material = material;
+        this.quantity = quantity;
+        this.description = description;
     }
 
     public int getPartsListLineId() {
