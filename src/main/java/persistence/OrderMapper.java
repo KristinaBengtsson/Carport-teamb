@@ -53,4 +53,36 @@ public class OrderMapper {
 
         return orders;
     }
+
+    public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
+
+        String sql = """
+            SELECT order_id, created_at, status
+            FROM orders
+            WHERE order_id = ?
+            AND customer_id = ?
+            """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                return new Order(
+                        rs.getInt("order_id"),
+                        rs.getTimestamp("created_at").toLocalDateTime(),
+                        OrderStatus.valueOf(rs.getString("status"))
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Kunne ikke hente ordren", e);
+        }
+
+        return null;
+    }
 }

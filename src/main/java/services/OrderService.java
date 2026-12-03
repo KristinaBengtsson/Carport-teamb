@@ -16,4 +16,8 @@ public class OrderService {
     public List<Order> getOrdersByCustomerId(int customerId) {
         return orderMapper.getOrdersByCustomerId(customerId);
     }
+
+    public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
+        return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+    }
 }

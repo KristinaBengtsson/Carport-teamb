@@ -22,6 +22,7 @@ public class OrderController {
 
     public void setRoutes(JavalinConfig config) {
         config.routes.get("/my-orders", this::showMyOrders);
+        config.routes.get("/my-orders/{id}", this::showOrder);
     }
 
     public void showMyOrders(Context ctx) {
@@ -51,5 +52,43 @@ public class OrderController {
 
         // Vis siden
         ctx.render("my-orders.html");
+    }
+
+    public void showOrder(Context ctx) {
+
+        User user = ctx.sessionAttribute("user");
+
+        if (user == null) {
+            ctx.redirect("/login");
+            return;
+        }
+
+        if (!(user instanceof Customer customer)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        int orderId;
+
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        Order order = orderService.getOrderByIdAndCustomerId(
+                orderId, customer.getUserId()
+        );
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        ctx.attribute("order", order);
+        ctx.attribute("customerName", customer.getName());
+
+        ctx.render("order.html");
     }
 }
