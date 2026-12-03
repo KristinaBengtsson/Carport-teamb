@@ -21,7 +21,7 @@ public class UserService {
 
     public User createUser(String name, String email, String password, String phoneNumber, String address) throws IllegalUserDataException, DatabaseException {
 
-       // trim() fjerner mellemrum før/efter mail og toLowerCase() gør alt til små bogstaver
+       // trim() fjerner mellemrum før/efter mail og toLowerCase() gør email til små bogstaver
         if (email != null) {
             email = email.trim().toLowerCase();
         }
@@ -64,6 +64,7 @@ public class UserService {
         if (name == null || name.isBlank()) {
             throw new IllegalUserDataException("Indtast dit navn.");
         }
+
     }
 
     public void validatePassword(String password) throws IllegalUserDataException {
