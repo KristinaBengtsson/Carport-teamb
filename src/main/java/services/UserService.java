@@ -1,5 +1,6 @@
 package services;
 
+import entities.users.Customer;
 import entities.users.User;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
@@ -25,7 +26,14 @@ public class UserService {
         return user;
     }
 
+    public User createUser(String name, String email, String phoneNumber, String password, String address) throws IllegalUserDataException, DatabaseException {
+        validateEmail(email);
+        validatePhoneNumber(phoneNumber);
+        validatePassword(password);
 
+        return userMapper.createUser(new Customer(name, email, phoneNumber, password, address));
+
+    }
 
     public void validateEmail(String email) throws IllegalUserDataException {
         if (email == null || !email.contains("@")) {
