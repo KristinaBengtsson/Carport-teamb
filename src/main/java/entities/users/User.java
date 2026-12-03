@@ -31,6 +31,7 @@ public abstract class User {
         this.address = address;
     }
 
+
     public int getUserId() {
         return userId;
     }
