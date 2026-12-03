@@ -1,0 +1,26 @@
+package services;
+
+import exceptions.IllegalUserDataException;
+
+public class OrderService {
+
+    private static final int MIN_WIDTH = 200;
+    private static final int MAX_WIDTH = 600;
+    private static final int MIN_HEIGHT = 250;
+    private static final int MAX_HEIGHT = 450;
+    private static final int MIN_LENGTH = 250;
+    private static final int MAX_LENGTH = 600;
+
+    public void sizeCheck(int length, int width, int height){
+        if(width < MIN_WIDTH || width > MAX_WIDTH){
+            throw new IllegalUserDataException("Bredden må ikke være under " + MIN_WIDTH + "cm eller overstige " + MAX_WIDTH + "cm");
+        }
+        if(height < MIN_HEIGHT || height > MAX_HEIGHT){
+            throw new IllegalUserDataException("Højden må ikke være under " + MIN_HEIGHT + "cm eller overstige " + MAX_HEIGHT + "cm");
+        }
+        if(length < MIN_LENGTH || length > MAX_LENGTH){
+            throw new IllegalUserDataException("Længden må ikke være under " + MIN_LENGTH + "cm eller overstige " + MAX_LENGTH + "cm");
+        }
+
+    }
+}
