@@ -20,8 +20,8 @@ public class UserController {
 
 public void setRoutes(JavalinConfig config){
     config.routes.get("/", ctx -> ctx.render("frontpage.html"));
-    config.routes.get("/signup", ctx -> signupUser(ctx));
-    config.routes.get("/login", ctx -> ctx.render("login.html"));
+    config.routes.get("/sign-up.html", ctx -> signupUser(ctx));
+    config.routes.get("/login.html", ctx -> ctx.render("login.html"));
 
 
    }
@@ -36,7 +36,7 @@ public void setRoutes(JavalinConfig config){
        String address = ctx.formParam("address");
 
        try {
-           User user = userService.createUser(name, email, phoneNumber, password, address);
+           User user = userService.createUser(name, email, password, phoneNumber, address);
            ctx.sessionAttribute("user", user);
            ctx.redirect("/frontpage.html");
        } catch (IllegalUserDataException e) {
