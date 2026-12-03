@@ -34,17 +34,18 @@ public class OrderMapper {
 
             ps.setInt(1, customerId);
 
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            while (rs.next()) {
+                while (rs.next()) {
 
-                Order order = new Order(
-                        rs.getInt("order_id"),
-                        rs.getTimestamp("created_at").toLocalDateTime(),
-                        OrderStatus.valueOf(rs.getString("status"))
-                );
+                    Order order = new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            OrderStatus.valueOf(rs.getString("status"))
+                    );
 
-                orders.add(order);
+                    orders.add(order);
+                }
             }
 
         } catch (SQLException e) {
@@ -69,14 +70,15 @@ public class OrderMapper {
             ps.setInt(1, orderId);
             ps.setInt(2, customerId);
 
-            ResultSet rs = ps.executeQuery();
+            try (ResultSet rs = ps.executeQuery()) {
 
-            if (rs.next()) {
-                return new Order(
-                        rs.getInt("order_id"),
-                        rs.getTimestamp("created_at").toLocalDateTime(),
-                        OrderStatus.valueOf(rs.getString("status"))
-                );
+                if (rs.next()) {
+                    return new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            OrderStatus.valueOf(rs.getString("status"))
+                    );
+                }
             }
 
         } catch (SQLException e) {

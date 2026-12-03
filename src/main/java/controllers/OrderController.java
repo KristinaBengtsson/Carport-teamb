@@ -6,18 +6,22 @@ import entities.users.User;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
+import persistence.OrderMapper;
 import services.OrderService;
 
 import java.util.List;
 
 public class OrderController {
 
-    private ConnectionPool connectionPool;
-    private OrderService orderService;
+    private final ConnectionPool connectionPool;
+    private final OrderService orderService;
+    private final OrderMapper orderMapper;
 
     public OrderController(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
-        this.orderService = orderService;
+        this.orderService = new OrderService(connectionPool);
+        this.orderMapper = new OrderMapper(connectionPool);
+
     }
 
     public void setRoutes(JavalinConfig config) {

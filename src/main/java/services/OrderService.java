@@ -1,16 +1,19 @@
 package services;
 
 import entities.orders.Order;
+import persistence.ConnectionPool;
 import persistence.OrderMapper;
 
 import java.util.List;
 
 public class OrderService {
 
+    private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
 
-    public OrderService(OrderMapper orderMapper) {
-        this.orderMapper = orderMapper;
+    public OrderService(ConnectionPool connectionPool) {
+        this.connectionPool = connectionPool;
+        this.orderMapper = new OrderMapper(connectionPool);
     }
 
     public List<Order> getOrdersByCustomerId(int customerId) {
