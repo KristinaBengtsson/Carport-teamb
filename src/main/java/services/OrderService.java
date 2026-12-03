@@ -4,6 +4,7 @@ import exceptions.IllegalUserDataException;
 
 public class OrderService {
 
+    // Midlertidige grænser (cm) - endelige værdier skal aftales og indsættes her
     private static final int MIN_WIDTH = 200;
     private static final int MAX_WIDTH = 600;
     private static final int MIN_HEIGHT = 250;
@@ -11,6 +12,8 @@ public class OrderService {
     private static final int MIN_LENGTH = 250;
     private static final int MAX_LENGTH = 600;
 
+    //Carportens mål skal ligge inden for grænserne.
+    // Hvis ikke kastes der en IlligalUserDataException til controlleren og vises til brugeren.
     public void sizeCheck(int length, int width, int height){
         if(width < MIN_WIDTH || width > MAX_WIDTH){
             throw new IllegalUserDataException("Bredden må ikke være under " + MIN_WIDTH + "cm eller overstige " + MAX_WIDTH + "cm");
