@@ -31,6 +31,7 @@ public void setRoutes(JavalinConfig config){
     config.routes.post("/login", ctx -> login(ctx));
     config.routes.get("/logout", ctx -> logout(ctx));
 
+    // start sider for customer & admin efter login
     config.routes.get("/my-orders", ctx -> ctx.render("my-orders.html"));
     config.routes.get("/admin-orders", ctx ->ctx.render("admin-orders.html"));
 
