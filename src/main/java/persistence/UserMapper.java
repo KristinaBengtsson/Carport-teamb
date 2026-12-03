@@ -42,6 +42,21 @@ public class UserMapper {
         return user;
     }
 
+    public boolean userExists(String email) throws DatabaseException {
+
+        String sql = "SELECT 1 FROM users WHERE email = ?";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next(); // returner true hvis der blev fundet en række dvs. emailen findes
+            }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+            throw new DatabaseException("Kunne ikke tjekke om emailen findes");
+        }
+    }
+
 
 
 
