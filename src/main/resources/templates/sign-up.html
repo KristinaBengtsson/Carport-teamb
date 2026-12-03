@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,13 +31,13 @@
                     <p>01　Følg dine ordrer<br>02　Se og acceptér tilbud<br>03　Find din stykliste efter betaling</p>
                     <strong>Fog · Holder i længden</strong></aside>
             </div>
-            <form class="form-card compact" action="my-orders.html">
+            <form class="form-card" method="post" action="/sign-up">
                 <h2>Opret bruger</h2>
-                <label>Fulde navn<input type="text" placeholder="Dit for- og efternavn" required></label>
+                <p class="error" th:if="${message}" th:text="${message}"></p>
+                <label>Fulde navn<input type="name" placeholder="Dit for- og efternavn" required></label>
                 <label>E-mail<input type="email" placeholder="navn@eksempel.dk" required></label>
                 <label>Telefon<input type="tel" placeholder="+45 12 34 56 78" required></label>
                 <label>Adresse<input type="text" placeholder="Vejnavn og husnummer" required></label>
-                <label>Postnummer og by<input type="text" placeholder="2800 Kongens Lyngby" required></label>
                 <label>Adgangskode<input type="password" placeholder="Vælg en adgangskode" required></label>
                 <small>Mindst 8 tegn med både bogstaver og tal.</small><small>Ved at oprette en bruger accepterer du vores handelsbetingelser og privatlivspolitik.</small>
                 <button type="submit">Opret bruger</button><a class="text-link large" href="login.html">Har du allerede en konto?　Log ind →</a>

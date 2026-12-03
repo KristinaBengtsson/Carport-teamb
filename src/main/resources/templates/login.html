@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,8 +31,9 @@
                     <p>01　Følg dine ordrer<br>02　Se og acceptér tilbud<br>03　Find din stykliste efter betaling</p>
                     <strong>Fog · Holder i længden</strong></aside>
             </div>
-            <form class="form-card" action="my-orders.html">
+            <form class="form-card" method="post" action="/login">
                 <h2>Log ind</h2>
+                <p class="error" th:if="${message}" th:text="${message}"></p>
                 <label>E-mail<input type="email" placeholder="navn@eksempel.dk" required></label>
                 <label>Adgangskode<input type="password" placeholder="Indtast din adgangskode" required></label>
                 <a class="text-link" href="login.html">Glemt adgangskode?</a><button type="submit">Log ind</button>

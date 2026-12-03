@@ -21,14 +21,18 @@ public class UserController {
 public void setRoutes(JavalinConfig config){
     config.routes.get("/", ctx -> ctx.render("frontpage.html"));
     config.routes.get("/frontpage.html", ctx -> ctx.render("frontpage.html"));
+
+    // US-2:
     config.routes.get("/sign-up.html", ctx -> ctx.render("sign-up.html"));
-    config.routes.post("/sign-up.html", ctx ->  signupUser(ctx));
+    config.routes.post("/sign-up", ctx -> signupUser(ctx));
+
+    // US-3: log ind og ud
     config.routes.get("/login.html", ctx -> ctx.render("login.html"));
     config.routes.post("/login", ctx -> login(ctx));
-    config.routes.get("/my-orders.html", ctx -> ctx.render("my-orders.html"));
-    config.routes.get("/admin-orders", ctx -> ctx.render("admin-orders.html"));
     config.routes.get("/logout", ctx -> logout(ctx));
 
+    config.routes.get("/my-orders", ctx -> ctx.render("my-orders.html"));
+    config.routes.get("/admin-orders", ctx ->ctx.render("admin-orders.html"));
 
    }
 
@@ -69,9 +73,6 @@ public void setRoutes(JavalinConfig config){
             ctx.render("login.html");
         }
     }
-
-
-
 
     public void logout(Context ctx){
         ctx.sessionAttribute("user", null);

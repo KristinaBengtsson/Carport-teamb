@@ -79,8 +79,7 @@ public class UserMapper {
         }
     }
 
-
-    // turns one row from the users table into the right User subclass
+   // tilpasser en række i users database tabellen til den korrekte User subklasse
     private User mapRowToUser(ResultSet rs) throws SQLException {
         int id = rs.getInt("user_id");
         String name = rs.getString("name");
