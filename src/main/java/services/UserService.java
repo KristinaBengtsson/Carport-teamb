@@ -20,24 +20,36 @@ public class UserService {
 
 
     public User createUser(String name, String email, String password, String phoneNumber, String address) throws IllegalUserDataException, DatabaseException {
+
+       // trim() fjerner mellemrum før/efter mail og toLowerCase() gør alt til små bogstaver
+        if (email != null) {
+            email = email.trim().toLowerCase();
+        }
+
         validateName(name);
         validateEmail(email);
         validatePassword(password);
         validatePhoneNumber(phoneNumber);
 
-        try {
-            if (userMapper.userExists(email)){
-                throw new IllegalUserDataException("Bruger med denne email findes allerede.");
+        if (userMapper.userExists(email)){
+            throw new IllegalUserDataException("Bruger med denne email findes allerede.");
             }
 
-            return userMapper.createUser(new Customer(name, email, password, phoneNumber, address));
+        return userMapper.createUser(new Customer(name, email, password, phoneNumber, address));
+    }
 
-        } catch (DatabaseException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalUserDataException e) {
-            throw new IllegalUserDataException("Kunne ikke oprette brugeren..");
+
+    public User login(String email, String password) throws IllegalUserDataException, DatabaseException {
+        if (email == null || password == null) {
+            throw new IllegalUserDataException("Forkert e-mail eller adgangskode.");
         }
+        email = email.trim().toLowerCase();
 
+        User user = userMapper.getUserByMail(email);
+        if (user == null || !user.getPassword().equals(password)) {
+            throw new IllegalUserDataException("Forkert e-mail eller adgangskode.");
+        }
+        return user;
     }
 
 

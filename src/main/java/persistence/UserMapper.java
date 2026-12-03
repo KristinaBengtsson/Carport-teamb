@@ -1,6 +1,7 @@
 package persistence;
 
-import entities.users.User;
+import entities.users.*;
+import enums.UserType;
 import exceptions.DatabaseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,9 +58,43 @@ public class UserMapper {
         }
     }
 
+    public User getUserByMail(String email) throws DatabaseException {
+        String sql = "SELECT user_id, name, email, password, phone_number, address, role " +
+                "FROM users WHERE email = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setString(1, email);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapRowToUser(rs);
+                }
+                return null;
+            }
+        } catch (SQLException e) {
+            logger.error("Fejl ved hentning af bruger", e);
+            throw new DatabaseException("Fejl ved hentning af bruger", e.getMessage());
+        }
+    }
 
 
+    // turns one row from the users table into the right User subclass
+    private User mapRowToUser(ResultSet rs) throws SQLException {
+        int id = rs.getInt("user_id");
+        String name = rs.getString("name");
+        String email = rs.getString("email");
+        String password = rs.getString("password");
+        String phoneNumber = rs.getString("phone_number");
+        String address = rs.getString("address");
 
+        return switch (rs.getString("role")) {
+            case "admin"  -> new Admin(id, name, email, password, phoneNumber, address);
+            case "seller" -> new Seller(id, name, email, password, phoneNumber, address, UserType.SELLER);
+            default       -> new Customer(id, name, email, password, phoneNumber, address, UserType.CUSTOMER);
+        };
+    }
 
 
 }

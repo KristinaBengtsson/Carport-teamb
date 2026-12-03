@@ -20,8 +20,14 @@ public class UserController {
 
 public void setRoutes(JavalinConfig config){
     config.routes.get("/", ctx -> ctx.render("frontpage.html"));
-    config.routes.get("/sign-up.html", ctx -> signupUser(ctx));
+    config.routes.get("/frontpage.html", ctx -> ctx.render("frontpage.html"));
+    config.routes.get("/sign-up.html", ctx -> ctx.render("sign-up.html"));
+    config.routes.post("/sign-up.html", ctx ->  signupUser(ctx));
     config.routes.get("/login.html", ctx -> ctx.render("login.html"));
+    config.routes.post("/login", ctx -> login(ctx));
+    config.routes.get("/my-orders.html", ctx -> ctx.render("my-orders.html"));
+    config.routes.get("/admin-orders", ctx -> ctx.render("admin-orders.html"));
+    config.routes.get("/logout", ctx -> logout(ctx));
 
 
    }
@@ -38,22 +44,39 @@ public void setRoutes(JavalinConfig config){
        try {
            User user = userService.createUser(name, email, password, phoneNumber, address);
            ctx.sessionAttribute("user", user);
-           ctx.redirect("/frontpage.html");
-       } catch (IllegalUserDataException e) {
-           ctx.status(400);
-           ctx.result(e.getMessage());
-       } catch (DatabaseException e) {
-           throw new RuntimeException(e);
+           ctx.redirect("/my-orders");
+       } catch (IllegalUserDataException | DatabaseException e) {
+           ctx.attribute("message", e.getMessage());
+           ctx.render("sign-up.html");
        }
-
 
    }
 
+    public void login(Context ctx) {
+        String email = ctx.formParam("email");
+        String password = ctx.formParam("password");
+
+        try {
+            User user = userService.login(email, password);
+            ctx.sessionAttribute("user", user);
+
+            switch (user.getUserType()) {
+                case CUSTOMER -> ctx.redirect("/my-orders");
+                case SELLER, ADMIN -> ctx.redirect("/admin-orders");
+            }
+        } catch (IllegalUserDataException | DatabaseException e) {
+            ctx.attribute("message", e.getMessage());
+            ctx.render("login.html");
+        }
+    }
 
 
 
 
-
+    public void logout(Context ctx){
+        ctx.sessionAttribute("user", null);
+        ctx.redirect("/frontpage.html");
+    }
 
 
 
