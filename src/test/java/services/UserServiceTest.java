@@ -60,7 +60,7 @@ class UserServiceTest {
                     INSERT INTO test.users (name, email, phone_number, address, password, role) VALUES
                     ('julie test', 'julie@test.dk',  '12345678', 'firskovvej 18', 'julietest123', 'customer'),
                     ('Admin Fog',  'admin@fog.dk',   '87654321', 'Firskovvej 20', 'admin1234',    'admin'),
-                    ('Sælger Fog', 'saelger@fog.dk', '11223344', 'Firskovvej 20', 'saelger1234',  'seller')
+                    ('Seller Fog', 'seller@fog.dk', '11223344', 'Firskovvej 20', 'seller1234',  'seller')
                     """);
         }
     }
@@ -69,6 +69,15 @@ class UserServiceTest {
     // Login
     // ---------------------------------------------------------------
 
+
+    @Test
+    void loginAsCustomerGivesCustomerUserType() throws Exception {
+        User user = userService.login("julie@test.dk", "julietest123");
+
+        assertEquals(UserType.CUSTOMER, user.getUserType());
+        assertEquals("julie test", user.getName());
+    }
+
     @Test
     void loginAsAdminGivesAdminUserType() throws Exception {
         User user = userService.login("admin@fog.dk", "admin1234");
@@ -76,5 +85,14 @@ class UserServiceTest {
         assertEquals(UserType.ADMIN, user.getUserType());
         assertEquals("Admin Fog", user.getName());
     }
+
+    @Test
+    void loginAsSellerGivesSellerUserType() throws Exception {
+        User user = userService.login("seller@fog.dk", "seller1234");
+
+        assertEquals(UserType.SELLER, user.getUserType());
+        assertEquals("Seller Fog", user.getName());
+    }
+
 
 }
