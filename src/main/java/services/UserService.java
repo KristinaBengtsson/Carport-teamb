@@ -19,25 +19,44 @@ public class UserService {
 
 
 
-
-    public User createUser(User user) throws DatabaseException {
-
-
-        return user;
-    }
-
-    public User createUser(String name, String email, String phoneNumber, String password, String address) throws IllegalUserDataException, DatabaseException {
+    public User createUser(String name, String email, String password, String phoneNumber, String address) throws IllegalUserDataException, DatabaseException {
+        validateName(name);
         validateEmail(email);
-        validatePhoneNumber(phoneNumber);
         validatePassword(password);
+        validatePhoneNumber(phoneNumber);
 
-        return userMapper.createUser(new Customer(name, email, phoneNumber, password, address));
+        try {
+            if (userMapper.userExists(email)){
+                throw new IllegalUserDataException("Bruger med denne email findes allerede.");
+            }
+
+            return userMapper.createUser(new Customer(name, email, password, phoneNumber, address));
+
+        } catch (DatabaseException e) {
+            throw new RuntimeException(e);
+        } catch (IllegalUserDataException e) {
+            throw new IllegalUserDataException("Kunne ikke oprette brugeren..");
+        }
 
     }
+
+
 
     public void validateEmail(String email) throws IllegalUserDataException {
-        if (email == null || !email.contains("@")) {
+        if (email == null || !email.contains("@") || !email.contains(".")) {
             throw new IllegalUserDataException("Indtast en gyldig email.");
+        }
+    }
+
+    private void validateName(String name) throws IllegalUserDataException {
+        if (name == null || name.isBlank()) {
+            throw new IllegalUserDataException("Indtast dit navn.");
+        }
+    }
+
+    public void validatePassword(String password) throws IllegalUserDataException {
+        if (password == null || password.length() < 8) {
+            throw new IllegalUserDataException("Adgangskoden skal have mindst 8 tegn.");
         }
     }
 
@@ -47,9 +66,7 @@ public class UserService {
         }
     }
 
-    public void validatePassword(String password) throws IllegalUserDataException {
-        if (password == null || password.length() < 8) {
-            throw new IllegalUserDataException("Adgangskoden skal have mindst 8 tegn.");
-        }
-    }
+
+
 }
+
