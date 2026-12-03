@@ -34,11 +34,11 @@
             <form class="form-card" method="post" action="/sign-up">
                 <h2>Opret bruger</h2>
                 <p class="error" th:if="${message}" th:text="${message}"></p>
-                <label>Fulde navn<input type="name" placeholder="Dit for- og efternavn" required></label>
-                <label>E-mail<input type="email" placeholder="navn@eksempel.dk" required></label>
-                <label>Telefon<input type="tel" placeholder="+45 12 34 56 78" required></label>
-                <label>Adresse<input type="text" placeholder="Vejnavn og husnummer" required></label>
-                <label>Adgangskode<input type="password" placeholder="Vælg en adgangskode" required></label>
+                <label>Fulde navn<input type="text" name="name" placeholder="Dit for- og efternavn" required></label>
+                <label>E-mail<input type="email" name="email" placeholder="navn@eksempel.dk" required></label>
+                <label>Adgangskode<input type="password" name="password" placeholder="Vælg en adgangskode" required></label>
+                <label>Telefon<input type="tel" name="phonenumber" placeholder="+45 12 34 56 78" required></label>
+                <label>Adresse<input type="text" name="address" placeholder="Vejnavn og husnummer" required></label>
                 <small>Mindst 8 tegn med både bogstaver og tal.</small><small>Ved at oprette en bruger accepterer du vores handelsbetingelser og privatlivspolitik.</small>
                 <button type="submit">Opret bruger</button><a class="text-link large" href="login.html">Har du allerede en konto?　Log ind →</a>
             </form>
