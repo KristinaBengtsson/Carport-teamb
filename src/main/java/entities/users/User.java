@@ -12,14 +12,17 @@ public abstract class User {
     private String address;
     private UserType userType;
 
-    public User(int userId, String name, String email, String phoneNumber, String address, String password, UserType userType) {
+    public User(int userId, String name, String email, String password, String phoneNumber, String address, UserType userType) {
         this.userId = userId;
         this.name = name;
         this.email = email;
+        this.password = password;
         this.phoneNumber = phoneNumber;
         this.address = address;
-        this.password = password;
         this.userType = userType;
+    }
+    public User(String name, String email, String password, String phoneNumber, String address, UserType userType) {
+        this(0, name, email, password, phoneNumber, address, userType);
     }
 
 
@@ -31,6 +34,11 @@ public abstract class User {
         this.address = address;
     }
 
+    public User(String name, String email, String password) {
+        this.name = name;
+        this.email = email;
+        this.password = password;
+    }
 
     public int getUserId() {
         return userId;
