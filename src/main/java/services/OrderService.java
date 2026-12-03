@@ -16,10 +16,12 @@ public class OrderService {
         this.orderMapper = new OrderMapper(connectionPool);
     }
 
+    //Henter alle ordrer, der tilhører en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) {
         return orderMapper.getOrdersByCustomerId(customerId);
     }
 
+    //Henter én bestemt ordre, hvis den tilhører den angivne kunde
     public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
         return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
     }

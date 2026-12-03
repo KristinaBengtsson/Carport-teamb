@@ -31,42 +31,44 @@ public class OrderController {
 
     public void showMyOrders(Context ctx) {
 
-        // Hent brugeren fra sessionen
+        //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
 
-        // Kontrollér om brugeren er logget ind
+        //Kontrollér om brugeren er logget ind
         if (user == null) {
             ctx.redirect("/login");
             return;
         }
 
-        // Kun kunder skal kunne se kundens ordreoversigt
+        //Kontrollerer, at brugeren er en kunde
         if (!(user instanceof Customer customer)) {
             ctx.status(403).result("Du har ikke adgang.");
             return;
         }
 
-        // Hent kundens ordrer
+        //Henter kun ordrer, der tilhører den indloggede kunde
         List<Order> orders =
                 orderService.getOrdersByCustomerId(customer.getUserId());
 
-        // Send information til Thymeleaf
+        //Sender ordrelisten og kundens navn videre til HTML-siden
         ctx.attribute("orders", orders);
         ctx.attribute("customerName", customer.getName());
 
-        // Vis siden
         ctx.render("my-orders.html");
     }
 
     public void showOrder(Context ctx) {
 
+        //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
 
+        //Kontrollér om brugeren er logget ind
         if (user == null) {
             ctx.redirect("/login");
             return;
         }
 
+        //Kontrollerer, at brugeren er en kunde
         if (!(user instanceof Customer customer)) {
             ctx.status(403).result("Du har ikke adgang.");
             return;
@@ -74,6 +76,7 @@ public class OrderController {
 
         int orderId;
 
+        //Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
         try {
             orderId = Integer.parseInt(ctx.pathParam("id"));
         } catch (NumberFormatException e) {
@@ -81,6 +84,7 @@ public class OrderController {
             return;
         }
 
+        //Henter ordren, men kun hvis den tilhører den indloggede kunde
         Order order = orderService.getOrderByIdAndCustomerId(
                 orderId, customer.getUserId()
         );
@@ -90,6 +94,7 @@ public class OrderController {
             return;
         }
 
+        //Sender ordren og kundens navn videre til HTML-siden
         ctx.attribute("order", order);
         ctx.attribute("customerName", customer.getName());
 

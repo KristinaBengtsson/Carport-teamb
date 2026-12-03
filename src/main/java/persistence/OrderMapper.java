@@ -18,10 +18,11 @@ public class OrderMapper {
         this.connectionPool = connectionPool;
     }
 
+    //Henter alle ordrer for en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) {
-
         List<Order> orders = new ArrayList<>();
 
+        //SQL-forespørgsel: Find kundens ordrer og vis de nyeste først
         String sql = """
                 SELECT order_id, created_at, status
                 FROM orders
@@ -55,8 +56,10 @@ public class OrderMapper {
         return orders;
     }
 
+    //Henter én bestemt ordre, som skal tilhøre den angivne kunde
     public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
 
+        //SQL-forespørgsel: Find ordren ud fra både ordre-ID og kunde-ID
         String sql = """
             SELECT order_id, created_at, status
             FROM orders
