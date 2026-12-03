@@ -25,8 +25,8 @@ public class OrderController {
     }
 
     public void setRoutes(JavalinConfig config) {
-        config.routes.get("/my-orders", this::showMyOrders);
-        config.routes.get("/my-orders/{id}", this::showOrder);
+        config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
+        config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
     }
 
     public void showMyOrders(Context ctx) {
