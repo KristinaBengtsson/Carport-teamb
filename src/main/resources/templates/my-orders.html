@@ -71,58 +71,148 @@
                 order.status.name() == 'CANCELLED' ? 'Annulleret' :
                 order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
                 order.status.name() == 'COMPLETED' ? 'Afsluttet' :
-                'Ukendt status'}">
-    Ny ordre
-</span>
+                'Ukendt status'}">Ny ordre
+                </span>
             </div>
 
             <!-- Tidslinje over ordrens status -->
             <ol class="order-timeline" aria-label="Ordrestatus">
 
-                <!-- Trin 1: Bestilling modtaget -->
-                <li th:classappend="${order.status.name() == 'PROCESSING' or order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : (${order.status.name() == 'NEW'} ? ' current' : '')">
-            <span class="timeline-marker"
-                  th:text="${order.status.name() == 'NEW' ? '01' : (order.status.name() == 'CANCELLED' ? '01' : '✓')}">01</span>
+                <!-- TRIN 1: Bestilling modtaget -->
+                <!-- Dette trin er gennemført (complete), når ordren er nået videre
+                til PROCESSING, PENDING, ACCEPTED eller COMPLETED.
+
+                Hvis ordren stadig er NEW, er dette det aktuelle trin (current).
+
+                Hvis ordren er CANCELLED, får trinnet ingen ekstra CSS-klasse. -->
+                <li th:classappend="${order.status.name() == 'PROCESSING'
+                or order.status.name() == 'PENDING'
+                or order.status.name() == 'ACCEPTED'
+                or order.status.name() == 'COMPLETED'}
+                ? ' complete' : (${order.status.name() == 'NEW'} ? ' current' : '')">
+
+                    <!-- Viser nummeret 01, hvis ordren er NEW eller CANCELLED.
+                    Ellers vises et flueben, fordi bestillingen er modtaget. -->
+                    <span class="timeline-marker"
+                          th:text="${order.status.name() == 'NEW' ? '01' :
+                          (order.status.name() == 'CANCELLED' ? '01' : '✓')}">01
+                    </span>
+
                     <div>
                         <strong>Bestilling modtaget</strong>
                         <small>Vi har modtaget dine mål.</small>
                     </div>
                 </li>
 
-                <!-- Trin 2: Under behandling -->
-                <li th:classappend="${order.status.name() == 'PROCESSING'} ? ' current' : (${order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : '')">
-            <span class="timeline-marker"
-                  th:text="${order.status.name() == 'PROCESSING' ? '02' : (order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED' ? '✓' : '02')}">02</span>
+
+                <!-- TRIN 2: Under behandling -->
+                <!-- Hvis status er PROCESSING, er dette det aktuelle trin (current).
+
+                Hvis status er PENDING, ACCEPTED eller COMPLETED,
+                er trinnet gennemført (complete).
+
+                Ved NEW eller CANCELLED får trinnet ingen ekstra CSS-klasse. -->
+                <li th:classappend="${order.status.name() == 'PROCESSING'}
+                ? ' current' : (${order.status.name() == 'PENDING'
+                or order.status.name() == 'ACCEPTED'
+                or order.status.name() == 'COMPLETED'} ? ' complete' : '')">
+
+                    <!-- Viser 02, hvis ordren er under behandling.
+                    Viser et flueben, hvis ordren er kommet videre til
+                    PENDING, ACCEPTED eller COMPLETED.
+                    Ellers vises nummeret 02. -->
+                    <span class="timeline-marker"
+                          th:text="${order.status.name() == 'PROCESSING' ? '02' :
+                          (order.status.name() == 'PENDING'
+                          or order.status.name() == 'ACCEPTED'
+                          or order.status.name() == 'COMPLETED' ? '✓' : '02')}">02
+                    </span>
+
                     <div>
                         <strong>Under behandling</strong>
                         <small>En rådgiver gennemgår din bestilling.</small>
                     </div>
                 </li>
 
-                <!-- Trin 3: Tilbud -->
-                <li th:classappend="${order.status.name() == 'PENDING'} ? ' current' : (${order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : '')">
-            <span class="timeline-marker"
-                  th:text="${order.status.name() == 'PENDING' ? '03' : (order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED' ? '✓' : '03')}">03</span>
+
+                <!-- TRIN 3: Tilbud -->
+                <!-- Hvis status er PENDING, er dette det aktuelle trin (current).
+
+                Hvis status er ACCEPTED eller COMPLETED,
+                er trinnet gennemført (complete).
+
+                Ved NEW, PROCESSING eller CANCELLED får trinnet
+                ingen ekstra CSS-klasse. -->
+                <li th:classappend="${order.status.name() == 'PENDING'}
+                ? ' current' : (${order.status.name() == 'ACCEPTED'
+                or order.status.name() == 'COMPLETED'} ? ' complete' :
+                (${order.status.name() == 'CANCELLED'} ? ' cancelled' : ''))">
+
+                    <!-- Viser 03, mens kunden afventer tilbud.
+                    Viser et flueben, når tilbuddet er accepteret
+                    eller ordren er afsluttet.
+                    Ellers vises nummeret 03. -->
+                    <span class="timeline-marker"
+                          th:text="${order.status.name() == 'PENDING' ? '03' :
+                          (order.status.name() == 'ACCEPTED'
+                          or order.status.name() == 'COMPLETED' ? '✓' : '03')}">03
+                    </span>
+
                     <div>
+                        <!-- Viser information om tilbuddet.
+                        Hvis kunden har afvist tilbuddet (CANCELLED),
+                        vises en besked om, at tilbuddet er afvist.
+                        Ellers vises den normale besked om, at kunden har modtaget et tilbud. -->
                         <strong>Tilbud</strong>
-                        <small>Dit personlige tilbud bliver sendt til dig.</small>
+                        <small th:text="${order.status.name() == 'CANCELLED'
+                            ? 'Du har afvist tilbuddet.'
+                            : 'Dit personlige tilbud bliver sendt til dig.'}">
+                            Dit personlige tilbud bliver sendt til dig.
+                        </small>
                     </div>
                 </li>
 
-                <!-- Trin 4: Betaling -->
-                <li th:classappend="${order.status.name() == 'ACCEPTED'} ? ' current' : (${order.status.name() == 'COMPLETED'} ? ' complete' : '')">
-            <span class="timeline-marker"
-                  th:text="${order.status.name() == 'ACCEPTED' ? '04' : (order.status.name() == 'COMPLETED' ? '✓' : '04')}">04</span>
+
+                <!-- TRIN 4: Betaling -->
+                <!-- Hvis status er ACCEPTED, er dette det aktuelle trin (current).
+
+                Hvis status er COMPLETED, er betalingen gennemført,
+                og trinnet markeres som complete.
+
+                Ved alle andre statusser får trinnet ingen ekstra CSS-klasse. -->
+                <li th:classappend="${order.status.name() == 'ACCEPTED'}
+                ? ' current' : (${order.status.name() == 'COMPLETED'} ? ' complete' : '')">
+
+                    <!-- Viser 04, hvis kunden er nået til betaling.
+                    Viser et flueben, hvis ordren er COMPLETED.
+                    Ellers vises nummeret 04. -->
+                    <span class="timeline-marker"
+                          th:text="${order.status.name() == 'ACCEPTED' ? '04' :
+                          (order.status.name() == 'COMPLETED' ? '✓' : '04')}">04
+                    </span>
+
                     <div>
                         <strong>Betaling</strong>
                         <small>Du betaler, når du har accepteret tilbuddet.</small>
                     </div>
                 </li>
 
-                <!-- Trin 5: Stykliste klar -->
+
+                <!-- TRIN 5: Stykliste klar -->
+                <!-- Dette er det sidste trin i ordreprocessen.
+
+                Hvis status er COMPLETED, er ordren afsluttet,
+                og trinnet markeres som complete.
+
+                Ellers får trinnet ingen ekstra CSS-klasse. -->
                 <li th:classappend="${order.status.name() == 'COMPLETED'} ? ' complete' : ''">
-            <span class="timeline-marker"
-                  th:text="${order.status.name() == 'COMPLETED' ? '✓' : '05'}">05</span>
+
+                    <!-- Viser et flueben, når ordren er COMPLETED.
+                    Ellers vises nummeret 05. -->
+                    <span class="timeline-marker"
+                          th:text="${order.status.name() == 'COMPLETED' ? '✓' : '05'}">05
+                    </span>
+
                     <div>
                         <strong>Stykliste klar</strong>
                         <small>Materialelisten frigives efter betaling.</small>
