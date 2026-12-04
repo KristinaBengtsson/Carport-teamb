@@ -69,7 +69,7 @@ public class UserMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return mapRowToUser(rs);
+                    return mapRowToUser(rs); // laver rækken om til et User-objekt (Admin, Seller eller Customer) og returnerer det
                 }
                 return null;
             }
@@ -90,8 +90,8 @@ public class UserMapper {
 
         return switch (rs.getString("role")) {
             case "admin"  -> new Admin(id, name, email, password, phoneNumber, address);
-            case "seller" -> new Seller(id, name, email, password, phoneNumber, address, UserType.SELLER);
-            default       -> new Customer(id, name, email, password, phoneNumber, address, UserType.CUSTOMER);
+            case "seller" -> new Seller(id, name, email, password, phoneNumber, address);
+            default       -> new Customer(id, name, email, password, phoneNumber, address);
         };
     }
 
