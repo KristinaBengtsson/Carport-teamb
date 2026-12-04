@@ -49,6 +49,7 @@
             <p>Du har endnu ikke oprettet nogen ordrer.</p>
         </div>
 
+
         <article class="order-overview" th:each="order : ${orders}">
             <div class="order-overview__header">
                 <div>
@@ -62,21 +63,81 @@
             </span>
                 </div>
 
-                <span class="status current" th:switch="${order.status}">
-            <span th:case="NEW">Ny ordre</span>
-            <span th:case="PROCESSING">Under behandling</span>
-            <span th:case="PENDING">Afventer tilbud</span>
-            <span th:case="CANCELLED">Annulleret</span>
-            <span th:case="ACCEPTED">Tilbud accepteret</span>
-            <span th:case="COMPLETED">Afsluttet</span>
-        </span>
+                <!-- Viser ordrens aktuelle status -->
+                <span class="status"
+                      th:text="${order.status.name() == 'NEW' ? 'Ny ordre' :
+                order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                order.status.name() == 'PENDING' ? 'Afventer tilbud' :
+                order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                'Ukendt status'}">
+    Ny ordre
+</span>
             </div>
 
+            <!-- Tidslinje over ordrens status -->
+            <ol class="order-timeline" aria-label="Ordrestatus">
+
+                <!-- Trin 1: Bestilling modtaget -->
+                <li th:classappend="${order.status.name() == 'PROCESSING' or order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : (${order.status.name() == 'NEW'} ? ' current' : '')">
+            <span class="timeline-marker"
+                  th:text="${order.status.name() == 'NEW' ? '01' : (order.status.name() == 'CANCELLED' ? '01' : '✓')}">01</span>
+                    <div>
+                        <strong>Bestilling modtaget</strong>
+                        <small>Vi har modtaget dine mål.</small>
+                    </div>
+                </li>
+
+                <!-- Trin 2: Under behandling -->
+                <li th:classappend="${order.status.name() == 'PROCESSING'} ? ' current' : (${order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : '')">
+            <span class="timeline-marker"
+                  th:text="${order.status.name() == 'PROCESSING' ? '02' : (order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED' ? '✓' : '02')}">02</span>
+                    <div>
+                        <strong>Under behandling</strong>
+                        <small>En rådgiver gennemgår din bestilling.</small>
+                    </div>
+                </li>
+
+                <!-- Trin 3: Tilbud -->
+                <li th:classappend="${order.status.name() == 'PENDING'} ? ' current' : (${order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'} ? ' complete' : '')">
+            <span class="timeline-marker"
+                  th:text="${order.status.name() == 'PENDING' ? '03' : (order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED' ? '✓' : '03')}">03</span>
+                    <div>
+                        <strong>Tilbud</strong>
+                        <small>Dit personlige tilbud bliver sendt til dig.</small>
+                    </div>
+                </li>
+
+                <!-- Trin 4: Betaling -->
+                <li th:classappend="${order.status.name() == 'ACCEPTED'} ? ' current' : (${order.status.name() == 'COMPLETED'} ? ' complete' : '')">
+            <span class="timeline-marker"
+                  th:text="${order.status.name() == 'ACCEPTED' ? '04' : (order.status.name() == 'COMPLETED' ? '✓' : '04')}">04</span>
+                    <div>
+                        <strong>Betaling</strong>
+                        <small>Du betaler, når du har accepteret tilbuddet.</small>
+                    </div>
+                </li>
+
+                <!-- Trin 5: Stykliste klar -->
+                <li th:classappend="${order.status.name() == 'COMPLETED'} ? ' complete' : ''">
+            <span class="timeline-marker"
+                  th:text="${order.status.name() == 'COMPLETED' ? '✓' : '05'}">05</span>
+                    <div>
+                        <strong>Stykliste klar</strong>
+                        <small>Materialelisten frigives efter betaling.</small>
+                    </div>
+                </li>
+
+            </ol>
+
+            <!-- Link til den enkelte ordre -->
             <a class="button primary"
                th:href="@{/my-orders/{id}(id=${order.orderId})}">
                 Se ordre　→
             </a>
         </article>
+
     </main>
     <footer class="footer"><div>
         <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
