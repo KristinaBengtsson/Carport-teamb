@@ -71,12 +71,29 @@ public class UserService {
         if (password == null || password.length() < 8) {
             throw new IllegalUserDataException("Adgangskoden skal have mindst 8 tegn.");
         }
+
+        boolean hasLetter = false;
+        boolean hasDigit= false;
+
+        // toCharArray() deler adgangskoden op i enkelte tegn og loopen kigger på et tegn ad gangen
+        for (char c: password.toCharArray()){
+            if (Character.isLetter(c)){
+                hasLetter = true;
+            } else if (Character.isDigit(c)) {
+                hasDigit = true;
+            }
+        }
+
+        if (!hasLetter || !hasDigit) {
+            throw new IllegalUserDataException("Adgangskoden skal indeholde mindst ét bogstav og mindst et tal.");
+        }
+
     }
 
     public void validatePhoneNumber(String phoneNumber) throws IllegalUserDataException {
 
         if (phoneNumber == null || !phoneNumber.matches("\\d{8}")) {
-            throw new IllegalUserDataException("Telefonnummer skal bestå af præcis 8 cifre.");
+            throw new IllegalUserDataException("Telefonnummer skal indeholde præcis 8 cifre.");
         }
     }
 

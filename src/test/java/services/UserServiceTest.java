@@ -100,4 +100,21 @@ class UserServiceTest {
         assertEquals("Bruger med denne email findes allerede.", e.getMessage());
     }
 
+
+
+    @Test
+    void passwordHasToHaveBothOneDigitAndOneLetter() throws IllegalUserDataException {
+
+        IllegalUserDataException e = assertThrows(IllegalUserDataException.class,
+                () -> userService.validatePassword("kodekode"));
+        assertEquals("Adgangskoden skal indeholde mindst ét bogstav og mindst et tal.", e.getMessage());
+    }
+
+
+
+
+
+
+
+
 }
