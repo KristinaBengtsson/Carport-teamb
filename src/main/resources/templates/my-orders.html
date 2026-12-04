@@ -13,7 +13,7 @@
         <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
     </div>
         <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><div class="menu-actions">
-            <a href="my-orders.html">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, Anders</span><a class="button outline" href="frontpage.html">Log ud</a>
+            <a href="/my-orders">Mine ordrer</a><a href="/my-profile">Min profil</a><span>Hej <span th:text="${customerName}"></span></span><a class="button outline" href="/logout">Log ud</a>
         </div></nav></header>
     <main class="content">
         <p class="crumb">MIN KONTO　/　MINE ORDRER</p>
@@ -27,9 +27,20 @@
             </div>
             <a class="button primary" href="order-carport.html">Bestil carport　→</a>
         </div>
-        <aside class="profile"><h3>Min profil</h3>
-            <p>Anders Jensen　·　anders.jensen@mail.dk　·　+45 22 34 56 78<br>Skovvej 18, 2800 Kongens Lyngby</p>
-            <a href="my-orders.html">Rediger oplysninger →</a></aside>
+        <aside class="profile">
+            <h3>Min profil</h3>
+            <p>
+                <span th:text="${customerName}"></span>
+                ·
+                <span th:text="${customerEmail}"></span>
+                ·
+                <span th:text="${customerPhone}"></span>
+                <br>
+                <span th:text="${customerAddress}"></span>
+            </p>
+
+            <a href="/my-profile">Rediger oplysninger →</a>
+        </aside>
         <h2>
             Din ordreoversigt
             (<span th:text="${orders.size()}"></span>)

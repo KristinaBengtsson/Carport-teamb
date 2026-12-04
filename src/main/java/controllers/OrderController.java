@@ -51,9 +51,12 @@ public class OrderController {
         List<Order> orders =
                 orderService.getOrdersByCustomerId(customer.getUserId());
 
-        //Sender ordrelisten og kundens navn videre til HTML-siden
+        //Sender ordrelisten og kundens oplysninger videre til HTML-siden
         ctx.attribute("orders", orders);
         ctx.attribute("customerName", customer.getName());
+        ctx.attribute("customerEmail", customer.getEmail());
+        ctx.attribute("customerPhone", customer.getPhoneNumber());
+        ctx.attribute("customerAddress", customer.getAddress());
 
         ctx.render("my-orders.html");
     }
