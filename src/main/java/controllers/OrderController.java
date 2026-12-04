@@ -3,6 +3,7 @@ package controllers;
 import entities.orders.Order;
 import entities.users.Customer;
 import entities.users.User;
+import exceptions.DatabaseException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
@@ -29,7 +30,7 @@ public class OrderController {
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
     }
 
-    public void showMyOrders(Context ctx) {
+    public void showMyOrders(Context ctx) throws DatabaseException {
 
         //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
@@ -57,7 +58,7 @@ public class OrderController {
         ctx.render("my-orders.html");
     }
 
-    public void showOrder(Context ctx) {
+    public void showOrder(Context ctx) throws DatabaseException {
 
         //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");

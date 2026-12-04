@@ -1,6 +1,7 @@
 package services;
 
 import entities.orders.Order;
+import exceptions.DatabaseException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 
@@ -17,12 +18,12 @@ public class OrderService {
     }
 
     //Henter alle ordrer, der tilhører en bestemt kunde
-    public List<Order> getOrdersByCustomerId(int customerId) {
+    public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         return orderMapper.getOrdersByCustomerId(customerId);
     }
 
     //Henter én bestemt ordre, hvis den tilhører den angivne kunde
-    public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
+    public Order getOrderByIdAndCustomerId(int orderId, int customerId) throws DatabaseException {
         return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
     }
 }
