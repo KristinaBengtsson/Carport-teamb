@@ -4,7 +4,11 @@ import enums.UserType;
 
 public class Customer extends User {
 
-    public Customer(int customerId, UserType userType, String password, String address, String phoneNumber, String name) {
-        super(customerId, userType, password, address, phoneNumber, name);
+    public Customer(int userId, String name, String email, String password, String phoneNumber, String address) {
+        super(userId, name, email, password, phoneNumber, address, UserType.CUSTOMER);
+    }
+
+    public Customer(String name, String email, String password, String phoneNumber, String address) {
+        super(name, email, password, phoneNumber, address, UserType.CUSTOMER);
     }
 }

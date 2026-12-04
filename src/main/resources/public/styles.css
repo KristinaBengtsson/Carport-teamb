@@ -291,3 +291,10 @@ td:first-child { color: var(--blue); }
     .price-grid { grid-template-columns: 1fr; }
     .price { font-size: 36px; }
 }
+/* Farve til error besked på signup page */
+.error {
+    color: #b00020;
+    background: #fdecee;
+    padding: 0.75rem 1rem;
+    border-left: 4px solid #b00020;
+}
