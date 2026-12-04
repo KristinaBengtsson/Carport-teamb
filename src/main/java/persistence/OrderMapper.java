@@ -51,7 +51,7 @@ public class OrderMapper {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Kunne ikke hente kundens ordrer", e);
+            throw new DatabaseException("Kunne ikke hente kundens ordrer", e.getMessage());
         }
 
         return orders;
@@ -86,7 +86,7 @@ public class OrderMapper {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Kunne ikke hente ordren", e);
+            throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
         }
 
         return null;
