@@ -141,17 +141,21 @@
                 Hvis status er ACCEPTED eller COMPLETED,
                 er trinnet gennemført (complete).
 
-                Ved NEW, PROCESSING eller CANCELLED får trinnet
-                ingen ekstra CSS-klasse. -->
+                Hvis status er CANCELLED, får trinnet CSS-klassen
+                cancelled, fordi kunden har afvist tilbuddet.
+
+                Ved NEW, PROCESSING eller CANCELLED får trinnet ingen ekstra CSS-klasse. -->
                 <li th:classappend="${order.status.name() == 'PENDING'}
                 ? ' current' : (${order.status.name() == 'ACCEPTED'
                 or order.status.name() == 'COMPLETED'} ? ' complete' :
                 (${order.status.name() == 'CANCELLED'} ? ' cancelled' : ''))">
 
-                    <!-- Viser 03, mens kunden afventer tilbud.
-                    Viser et flueben, når tilbuddet er accepteret
-                    eller ordren er afsluttet.
-                    Ellers vises nummeret 03. -->
+                    <!-- Viser 03, mens kunden afventer tilbud (PENDING).
+                    Viser et flueben, når tilbuddet er accepteret (ACCEPTED),
+                    eller ordren er afsluttet (COMPLETED).
+
+                    Hvis kunden har afvist tilbuddet (CANCELLED),
+                    vises nummeret 03 fortsat. -->
                     <span class="timeline-marker"
                           th:text="${order.status.name() == 'PENDING' ? '03' :
                           (order.status.name() == 'ACCEPTED'
