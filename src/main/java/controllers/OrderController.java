@@ -37,7 +37,7 @@ public class OrderController {
 
         //Kontrollér om brugeren er logget ind
         if (user == null) {
-            ctx.redirect("/login");
+            ctx.redirect("/login.html");
             return;
         }
 
@@ -65,7 +65,7 @@ public class OrderController {
 
         //Kontrollér om brugeren er logget ind
         if (user == null) {
-            ctx.redirect("/login");
+            ctx.redirect("/login.html");
             return;
         }
 

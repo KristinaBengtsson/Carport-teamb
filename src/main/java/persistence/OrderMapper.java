@@ -2,6 +2,7 @@ package persistence;
 
 import entities.orders.Order;
 import enums.OrderStatus;
+import exceptions.DatabaseException;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -19,7 +20,7 @@ public class OrderMapper {
     }
 
     //Henter alle ordrer for en bestemt kunde
-    public List<Order> getOrdersByCustomerId(int customerId) {
+    public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         List<Order> orders = new ArrayList<>();
 
         //SQL-forespørgsel: Find kundens ordrer og vis de nyeste først
@@ -57,7 +58,7 @@ public class OrderMapper {
     }
 
     //Henter én bestemt ordre, som skal tilhøre den angivne kunde
-    public Order getOrderByIdAndCustomerId(int orderId, int customerId) {
+    public Order getOrderByIdAndCustomerId(int orderId, int customerId) throws DatabaseException {
 
         //SQL-forespørgsel: Find ordren ud fra både ordre-ID og kunde-ID
         String sql = """
