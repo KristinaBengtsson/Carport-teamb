@@ -2,6 +2,7 @@ package services;
 
 import entities.users.User;
 import enums.UserType;
+import exceptions.*;
 import org.junit.jupiter.api.*;
 import persistence.ConnectionPool;
 import persistence.UserMapper;
@@ -65,10 +66,6 @@ class UserServiceTest {
         }
     }
 
-    // ---------------------------------------------------------------
-    // Login
-    // ---------------------------------------------------------------
-
 
     @Test
     void loginAsCustomerGivesCustomerUserType() throws Exception {
@@ -94,5 +91,13 @@ class UserServiceTest {
         assertEquals("Seller Fog", user.getName());
     }
 
+
+    @Test
+    void createUserWithAdminEmailThrowsException() {
+        IllegalUserDataException e = assertThrows(IllegalUserDataException.class,
+                () -> userService.createUser("julie test", "admin@fog.dk", "kode12345", "87654321", "firskovvej 20"));
+
+        assertEquals("Bruger med denne email findes allerede.", e.getMessage());
+    }
 
 }
