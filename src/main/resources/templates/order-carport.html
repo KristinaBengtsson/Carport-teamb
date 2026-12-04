@@ -23,6 +23,7 @@
         <div class="order-grid">
             <form class="form-card" action="/order/add" method="post">
                 <h2>Hvilke mål skal din carport have?</h2>
+                <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
                 <p class="muted">Angiv de udvendige mål i centimeter.</p>
                 <label>Bredde<input type="number" id="width" name="width" placeholder="fx 600"></label>
                 <label>Længde<input type="number" id="length" name="length" placeholder="fx 780"></label>
