@@ -185,6 +185,7 @@ td:first-child { color: var(--blue); }
 }
 .order-timeline li.complete::before { background: var(--blue); }
 .order-timeline li.complete .timeline-marker { border-color: var(--blue); color: white; background: var(--blue); }
+.order-timeline li.cancelled .timeline-marker { background: #fce8e8; color: #b42318; }
 .order-timeline li.current .timeline-marker { border-color: var(--blue); color: var(--blue); background: #edf1f3; }
 .order-timeline li > div { display: flex; flex-direction: column; gap: 6px; }
 .order-timeline li strong { font-size: 14px; }
