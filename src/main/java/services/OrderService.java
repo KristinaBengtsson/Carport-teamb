@@ -1,11 +1,15 @@
 package services;
 
+import entities.orders.Carport;
 import entities.orders.Order;
+import entities.users.Customer;
+import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public class OrderService {
@@ -39,6 +43,17 @@ public class OrderService {
             throw new IllegalUserDataException("Længden må ikke være under " + MIN_LENGTH + "cm eller overstige " + MAX_LENGTH + "cm");
         }
     }
+
+    public Order createOrder(int length, int width, int height, Customer customer)throws DatabaseException{
+        Carport carport = new Carport(length, width, height);
+        orderMapper.createCarport(carport);
+        Order order = new Order(0,null, OrderStatus.NEW);
+        order.setCarport(carport);
+        order.setCustomer(customer);
+        orderMapper.createOrder(order);
+        return order;
+    }
+
 
     //Henter alle ordrer, der tilhører en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
