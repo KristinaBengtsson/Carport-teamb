@@ -44,6 +44,7 @@ public class OrderService {
         }
     }
 
+    //Opretter en bestilling: gemmer carporten så den får et id, kobler carporten og kunde til orderen, gemmer ordren.
     public Order createOrder(int length, int width, int height, Customer customer)throws DatabaseException{
         Carport carport = new Carport(length, width, height);
         orderMapper.createCarport(carport);
