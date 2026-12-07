@@ -25,6 +25,12 @@ public class Order {
         this.customer = customer;
     }
 
+    public Order(int orderId, LocalDateTime date, OrderStatus status) {
+        this.orderId = orderId;
+        this.date = date;
+        this.status = status;
+    }
+
     public int getOrderId() {
         return orderId;
     }
