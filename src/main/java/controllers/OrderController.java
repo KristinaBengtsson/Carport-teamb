@@ -17,7 +17,7 @@ public class OrderController {
 
     public OrderController(ConnectionPool connectionPool){
         this.connectionPool = connectionPool;
-        this.orderService = new OrderService();
+        this.orderService = new OrderService(connectionPool);
     }
 
 

@@ -1,6 +1,8 @@
 package services;
 
 import exceptions.IllegalUserDataException;
+import persistence.ConnectionPool;
+import persistence.OrderMapper;
 
 public class OrderService {
 
@@ -11,6 +13,12 @@ public class OrderService {
     private static final int MAX_HEIGHT = 450;
     private static final int MIN_LENGTH = 250;
     private static final int MAX_LENGTH = 600;
+
+    private final OrderMapper orderMapper;
+
+    public OrderService(ConnectionPool connectionPool){
+        this.orderMapper = new OrderMapper(connectionPool);
+    }
 
     //Carportens mål skal ligge inden for grænserne.
     // Hvis ikke kastes der en IlligalUserDataException til controlleren og vises til brugeren.

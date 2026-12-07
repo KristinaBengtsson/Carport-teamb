@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class OrderServiceTest {
 
-    private final OrderService orderService = new OrderService();
+    private final OrderService orderService = new OrderService(null);
 
     //Tests ad bredde
     @Test
