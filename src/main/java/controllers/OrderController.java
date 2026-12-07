@@ -1,10 +1,12 @@
 package controllers;
 
+import entities.orders.Order;
+import entities.users.Customer;
+import entities.users.User;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.eclipse.jetty.http.HttpTester;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import services.OrderService;
@@ -24,14 +26,33 @@ public class OrderController {
     }
 
     public void setRoutes(JavalinConfig config){
+        //US1: bestil carport
         config.routes.get("/order-carport.html", ctx -> renderOrderCarport(ctx));
         config.routes.post("/order/add", ctx -> addOrder(ctx));
-    public void setRoutes(JavalinConfig config) {
+        //US4: se mine ordrer
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
     }
 
-    public void showMyOrders(Context ctx) throws DatabaseException {
+    // ---- US1 : bestil carport ----
+    public void renderOrderCarport(Context ctx){
+        ctx.render("order-carport.html");
+    }
+
+    private void addOrder(Context ctx) throws DatabaseException {
+        int length = Integer.parseInt(ctx.formParam("length"));
+        int width = Integer.parseInt(ctx.formParam("width"));
+        int height = Integer.parseInt(ctx.formParam("height"));
+        try {
+            orderService.sizeValidation(length, width, height);
+        } catch (IllegalUserDataException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("order-carport.html");
+        }
+    }
+
+    // ---- US4: se mine ordrer ----
+        public void showMyOrders(Context ctx) throws DatabaseException {
 
         //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
@@ -42,19 +63,12 @@ public class OrderController {
             return;
         }
 
-    public void renderOrderCarport(Context ctx){
-        ctx.render("order-carport.html");
-    }
         //Kontrollerer, at brugeren er en kunde
         if (!(user instanceof Customer customer)) {
             ctx.status(403).result("Du har ikke adgang.");
             return;
         }
 
-    private void addOrder(Context ctx) throws DatabaseException {
-        int length = Integer.parseInt(ctx.formParam("length"));
-        int width = Integer.parseInt(ctx.formParam("width"));
-        int height = Integer.parseInt(ctx.formParam("height"));
         //Henter kun ordrer, der tilhører den indloggede kunde
         List<Order> orders =
                 orderService.getOrdersByCustomerId(customer.getUserId());
@@ -89,12 +103,7 @@ public class OrderController {
         int orderId;
 
         //Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
-        try {
-            orderService.sizeValidation(length, width, height);
-        }catch(IllegalUserDataException e){
-            ctx.attribute("errorMessage", e.getMessage());
-            ctx.render("order-carport.html");
-            orderId = Integer.parseInt(ctx.pathParam("id"));
+        try{  orderId = Integer.parseInt(ctx.pathParam("id"));
         } catch (NumberFormatException e) {
             ctx.status(404).result("Ordren blev ikke fundet.");
             return;

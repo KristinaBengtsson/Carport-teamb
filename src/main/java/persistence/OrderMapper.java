@@ -7,16 +7,16 @@ import exceptions.DatabaseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.sql.*;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class OrderMapper {
-    private ConnectionPool connectionPool;
+
     private static final Logger logger = LoggerFactory.getLogger(OrderMapper.class);
 
     private final ConnectionPool connectionPool;
@@ -25,28 +25,57 @@ public class OrderMapper {
         this.connectionPool = connectionPool;
     }
 
+    // ---- US1: gem bestillingen ----
+
     //Gem carporten
-    public Carport createCarport(Carport carport) throws DatabaseException{
+    public Carport createCarport(Carport carport) throws DatabaseException {
         String sql = "INSERT INTO carport (length, width, height) VALUES (?, ?, ?)";
-    try (
-    Connection connection = connectionPool.getConnection();
-    PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-        ps.setInt(1, carport.getLength());
-        ps.setInt(2, carport.getWidth());
-        ps.setInt(3, carport.getHeight());
-        ps.executeUpdate();
-        try (ResultSet rs = ps.getGeneratedKeys()) {
-            if (rs.next()) {
-                carport.setCarportId(rs.getInt("carport_id"));
-            } else {
-                throw new DatabaseException("Carporten kunne ikke oprettes");
+        try (
+                Connection connection = connectionPool.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setInt(1, carport.getLength());
+            ps.setInt(2, carport.getWidth());
+            ps.setInt(3, carport.getHeight());
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    carport.setCarportId(rs.getInt("carport_id"));
+                } else {
+                    throw new DatabaseException("Carporten kunne ikke oprettes");
+                }
             }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+            throw new DatabaseException("Carporten blev ikke gemt");
         }
-    } catch (SQLException e) {
-        logger.error(e.getMessage());
-        throw new DatabaseException("Carporten blev ikke gemt");
-    }
         return carport;
+    }
+    //Gem orderen
+    public Order createOrder(Order order) throws DatabaseException{
+        String sql = "INSERT INTO orders (customer_id, carport_id) VALUES (?, ?)";
+        try (
+                Connection connection = connectionPool.getConnection();
+                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, order.getCustomer().getUserId());
+            ps.setInt(2, order.getCarport().getCarportId());
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    order.setOrderId(rs.getInt("order_id"));
+                } else {
+                    throw new DatabaseException("Orderen kunne ikke oprettes");
+                }
+            }
+        } catch (SQLException e) {
+            logger.error(e.getMessage());
+            throw new DatabaseException("Orderen blev ikke gemt");
+        }
+        return order;
+    }
+
+    // ---- US4: se mine ordrer ----
+
     //Henter alle ordrer for en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         List<Order> orders = new ArrayList<>();
@@ -61,27 +90,21 @@ public class OrderMapper {
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
-
             ps.setInt(1, customerId);
 
             try (ResultSet rs = ps.executeQuery()) {
-
                 while (rs.next()) {
-
                     Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
                             OrderStatus.valueOf(rs.getString("status"))
                     );
-
                     orders.add(order);
                 }
             }
-
         } catch (SQLException e) {
             throw new DatabaseException("Kunne ikke hente kundens ordrer", e.getMessage());
         }
-
         return orders;
     }
 
@@ -103,21 +126,7 @@ public class OrderMapper {
             ps.setInt(2, customerId);
 
             try (ResultSet rs = ps.executeQuery()) {
-
-    //Gem orderen
-    public Order createOrder(Order order) throws DatabaseException{
-        String sql = "INSERT INTO orders (customer_id, carport_id) VALUES (?, ?)";
-        try (
-                Connection connection = connectionPool.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, order.getCustomer().getUserId());
-            ps.setInt(2, order.getCarport().getCarportId());
-            ps.executeUpdate();
-            try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
-                    order.setOrderId(rs.getInt("order_id"));
-                } else {
-                    throw new DatabaseException("Orderen kunne ikke oprettes");
                     return new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
@@ -125,16 +134,9 @@ public class OrderMapper {
                     );
                 }
             }
-
-        } catch (SQLException e) {
-            logger.error(e.getMessage());
-            throw new DatabaseException("Orderen blev ikke gemt");
-        }
-        return order;
-    }
+        }catch (SQLException e){
             throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
         }
-
         return null;
     }
 }

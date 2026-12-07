@@ -1,8 +1,8 @@
 package services;
 
-import exceptions.IllegalUserDataException;
 import entities.orders.Order;
 import exceptions.DatabaseException;
+import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 
@@ -28,16 +28,18 @@ public class OrderService {
 
     //Carportens mål skal ligge inden for grænserne.
     // Hvis ikke kastes der en IlligalUserDataException til controlleren og vises til brugeren.
-    public void sizeValidation(int length, int width, int height){
-        if(width < MIN_WIDTH || width > MAX_WIDTH){
+    public void sizeValidation(int length, int width, int height) {
+        if (width < MIN_WIDTH || width > MAX_WIDTH) {
             throw new IllegalUserDataException("Bredden må ikke være under " + MIN_WIDTH + "cm eller overstige " + MAX_WIDTH + "cm");
         }
-        if(height < MIN_HEIGHT || height > MAX_HEIGHT){
+        if (height < MIN_HEIGHT || height > MAX_HEIGHT) {
             throw new IllegalUserDataException("Højden må ikke være under " + MIN_HEIGHT + "cm eller overstige " + MAX_HEIGHT + "cm");
         }
-        if(length < MIN_LENGTH || length > MAX_LENGTH){
+        if (length < MIN_LENGTH || length > MAX_LENGTH) {
             throw new IllegalUserDataException("Længden må ikke være under " + MIN_LENGTH + "cm eller overstige " + MAX_LENGTH + "cm");
         }
+    }
+
     //Henter alle ordrer, der tilhører en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         return orderMapper.getOrdersByCustomerId(customerId);
