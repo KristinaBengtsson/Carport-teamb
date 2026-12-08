@@ -2,6 +2,8 @@ package persistence;
 
 import entities.orders.Carport;
 import entities.orders.Order;
+import entities.users.Customer;
+import entities.users.Seller;
 import enums.OrderStatus;
 import exceptions.DatabaseException;
 import org.slf4j.Logger;
@@ -167,10 +169,36 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+
+                    // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
+                    // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
+                    Customer customer = new Customer(
+                            rs.getInt("customer_id"),
+                            rs.getString("customer_name"),
+                            rs.getString("customer_email"), null,
+                            rs.getString("customer_phonenumber"),
+                            rs.getString("customer_address")
+                    );
+
+                    // Hvis seller_id er NULL, har ingen sælger taget ordren, og seller forbliver null
+                    // getInt giver 0 ved NULL - boolean wasNull() tjekker, om ordren mangler en sælger
+                    Seller seller = null;
+                    int sellerId = rs.getInt("seller_id");
+                    if (!rs.wasNull()) {
+                        // Kun id og navn bruges på siden, resten sættes til null
+                        seller = new Seller(sellerId, rs.getString("seller_name"), null, null, null, null);
+                    }
+
+
+                    // Samler ordren med kunde og sælger.
                     return new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            OrderStatus.valueOf(rs.getString("status"))
+                            0,
+                            OrderStatus.valueOf(rs.getString("status")),
+                            null,
+                            seller,
+                            customer
                     );
                 }
             }
