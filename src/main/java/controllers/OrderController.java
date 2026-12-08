@@ -7,6 +7,7 @@ import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import org.jetbrains.annotations.NotNull;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import services.OrderService;
@@ -32,6 +33,10 @@ public class OrderController {
         //US4: se mine ordrer
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
+
+        //US7: tage ordre og se kundens oplysninger
+        config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
+        config.routes.post("/seller-orders/{id}/take", ctx -> takeOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -158,4 +163,18 @@ public class OrderController {
 
         ctx.render("order.html");
     }
+
+
+    // US7
+    private void showSellerOrder (Context ctx){
+
+    }
+
+
+    private void takeOrder(Context ctx) {
+
+    }
+
+
+
 }

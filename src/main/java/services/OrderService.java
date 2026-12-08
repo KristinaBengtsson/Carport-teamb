@@ -8,8 +8,6 @@ import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
-
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
