@@ -141,4 +141,47 @@ public class OrderMapper {
         }
         return null;
     }
+
+
+    //---US7 - Sælger: tage ordre og se kundens info----
+
+    // Henter en bestemt ordre ved dens ordre-id
+    public Order getOrderById(int orderId) throws DatabaseException {
+
+        //SQL-forespørgsel:
+        String sql = """
+           SELECT o.order_id, o.created_at, o.status,
+                   c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+                   c.phone_number AS customer_phone, c.address AS customer_address,
+                   s.user_id AS seller_id, s.name AS seller_name
+           FROM orders o
+           JOIN users c      ON o.customer_id = c.user_id
+           LEFT JOIN users s ON o.seller_id = s.user_id
+           WHERE o.order_id = ?
+           """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, orderId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            OrderStatus.valueOf(rs.getString("status"))
+                    );
+                }
+            }
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
+        }
+        return null;
+    }
+
+
+
+
+
 }
