@@ -209,6 +209,38 @@ public class OrderMapper {
     }
 
 
+    // Tilknytter kun en sælger til en ordre hvis ordren er ny og ingen sælger har taget den endnu.
+    // boolean: Returnerer true, hvis sælgeren fik ordren, og false, hvis den allerede var taget.
+    public boolean assignSeller(int orderId, int sellerId) throws DatabaseException {
+
+        //SQL-forespørgsel:Sæt sælger og status PROCESSING - kun hvis ordren er NEW og uden sælger
+        String sql = """
+            UPDATE orders
+            SET seller_id = ?, status = 'PROCESSING'
+            WHERE order_id = ?
+            AND seller_id IS NULL
+            AND status = 'NEW'
+            """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, sellerId);
+            ps.setInt(2, orderId);
+
+            // executeUpdate returnerer antallet af ændrede rækker:
+            // 1 = sælgeren fik ordren, 0 = ordren var allerede taget (eller ikke NEW)
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke tilknytte sælgeren til ordren", e.getMessage());
+        }
+    }
+
+
+
+
 
 
 
