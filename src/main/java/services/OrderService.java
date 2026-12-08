@@ -10,6 +10,7 @@ import persistence.ConnectionPool;
 import persistence.OrderMapper;
 
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public class OrderService {
@@ -31,7 +32,7 @@ public class OrderService {
     }
 
     //Carportens mål skal ligge inden for grænserne.
-    // Hvis ikke kastes der en IlligalUserDataException til controlleren og vises til brugeren.
+    // Hvis ikke kastes der en IllegalUserDataException til controlleren og vises til brugeren.
     public void sizeValidation(int length, int width, int height) {
         if (width < MIN_WIDTH || width > MAX_WIDTH) {
             throw new IllegalUserDataException("Bredden må ikke være under " + MIN_WIDTH + "cm eller overstige " + MAX_WIDTH + "cm");
@@ -48,7 +49,7 @@ public class OrderService {
     public Order createOrder(int length, int width, int height, Customer customer)throws DatabaseException{
         Carport carport = new Carport(length, width, height);
         orderMapper.createCarport(carport);
-        Order order = new Order(0,null, OrderStatus.NEW);
+        Order order = new Order(0, LocalDateTime.now(), OrderStatus.NEW);
         order.setCarport(carport);
         order.setCustomer(customer);
         orderMapper.createOrder(order);

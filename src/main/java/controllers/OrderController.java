@@ -35,18 +35,51 @@ public class OrderController {
     }
 
     // ---- US1 : bestil carport ----
+
+    //Viser bestillingsformularen
     public void renderOrderCarport(Context ctx){
         ctx.render("order-carport.html");
     }
 
     private void addOrder(Context ctx) throws DatabaseException {
-        int length = Integer.parseInt(ctx.formParam("length"));
-        int width = Integer.parseInt(ctx.formParam("width"));
-        int height = Integer.parseInt(ctx.formParam("height"));
+        //Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        //Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        //Kontrollerer, at brugeren er en kunde
+        if (!(user instanceof Customer customer)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
         try {
+            //Henter målene fra formularen og laver dem om til tal
+            int length = Integer.parseInt(ctx.formParam("length"));
+            int width = Integer.parseInt(ctx.formParam("width"));
+            int height = Integer.parseInt(ctx.formParam("height"));
+
+            //Tjekker at målene ligger inden for grænserne
             orderService.sizeValidation(length, width, height);
+            //Gemmer carporten og orderen i databasen
+            Order order = orderService.createOrder(length, width, height, customer);
+            //Sender orderen videre til bekræftelsessiden
+            ctx.attribute("order", order);
+            ctx.render("order-confirmation.html");
         } catch (IllegalUserDataException e) {
+            //Målene er uden for grænserne. Fejlbeskeden vises på formularen
             ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("order-carport.html");
+        } catch (DatabaseException e) {
+            //Noget gik galt i databasen. Fejlbeskeden vises på formularen
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("order-carport.html");
+        } catch (NumberFormatException e) {
+            //Et felt er tomt så det kan ikke laves om til et tal, fejlbeskedn vises på formularen
+            ctx.attribute("errorMessage", "Et felt mangler, udfyld venligst længde, bredde og højde");
             ctx.render("order-carport.html");
         }
     }

@@ -38,6 +38,7 @@ public class OrderMapper {
             ps.setInt(2, carport.getWidth());
             ps.setInt(3, carport.getHeight());
             ps.executeUpdate();
+            //Henter det id som databasen lige har givet carporten
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
                     carport.setCarportId(rs.getInt("carport_id"));
@@ -60,6 +61,7 @@ public class OrderMapper {
             ps.setInt(1, order.getCustomer().getUserId());
             ps.setInt(2, order.getCarport().getCarportId());
             ps.executeUpdate();
+            //Henter det id som databasen lige har givet orderen
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
                     order.setOrderId(rs.getInt("order_id"));
