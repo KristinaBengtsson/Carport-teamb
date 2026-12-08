@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,20 +12,21 @@
     <header class="site-header private-header"><div class="service">
         <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
     </div>
-        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><a href="my-orders.html">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, Anders</span><a class="button outline" href="frontpage.html">Log ud</a></nav></header>
+        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><a href="/my-orders">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, <span th:text="${order.customer.name}"></span></span><a class="button outline" href="frontpage.html">Log ud</a></nav></header>
     <main class="content"><p class="crumb">MIN KONTO　/　ORDRE MODTAGET</p>
-        <article class="receipt"><strong class="eyebrow">01 / BESTILLING MODTAGET</strong><h1>Tak for din bestilling, Anders</h1>
+        <article class="receipt"><strong class="eyebrow">01 / BESTILLING MODTAGET</strong><h1>Tak for din bestilling, <span th:text="${order.customer.name}"></span></h1>
             <p class="lead dark">Vi har modtaget dine ønsker og går nu i gang med at beregne et tilbud på din carport.</p>
             <div class="order-summary">
-                <h3>Ordre #1041　·　28.11.2026</h3>
-                <p>Bredde 600 cm　·　Længde 780 cm　·　Højde 240 cm</p>
-                <span class="status">Ny</span>
+                <h3>Ordre #<span th:text="${order.orderId}"></span>　·　<span th:text="${#temporals.format(order.date, 'dd.MM.yyyy')}"></span></h3>
+                <p>Bredde <span th:text="${order.carport.width}"></span> cm　·　Længde <span th:text="${order.carport.length}"></span> cm　·　Højde <span th:text="${order.carport.height}"></span> cm</p>
+                <span class="status">Orderen er registreret</span>
             </div>
             <h2>Hvad sker der nu?</h2>
-            <p>1. En rådgiver gennemgår dine mål.<br>2. Du modtager en e-mail, når dit tilbud er klar.<br>3. Du ser og accepterer tilbuddet under Mine ordrer.</p>
-            <p class="muted">Vi har sendt en bekræftelse til anders.jensen@mail.dk.</p>
+            <p>1. En rådgiver gennemgår dine mål.<br>2. Du kan følge din ordre under Mine ordrer.<br>3. Du ser og accepterer tilbuddet under Mine ordrer.</p>
+            <!-- Vi har endnu ikke en email der bliver sendt -->
+            <!-- <p class="muted">Vi har sendt en bekræftelse til <span th:text="${order.customer.email}"></span>.</p> -->
             <div class="actions">
-                <a class="button primary" href="order.html">Se min ordre　→</a><a class="button outline" href="my-orders.html">Til mine ordrer</a>
+                <a class="button primary" th:href="@{/my-orders/{id}(id=${order.orderId})}">Se min ordre　→</a><a class="button outline" href="/my-orders">Til mine ordrer</a>
             </div>
         </article>
     </main>
