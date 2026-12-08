@@ -4,6 +4,7 @@ import entities.orders.Order;
 import entities.users.Customer;
 import entities.users.User;
 import exceptions.DatabaseException;
+import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import persistence.ConnectionPool;
@@ -22,15 +23,69 @@ public class OrderController {
         this.connectionPool = connectionPool;
         this.orderService = new OrderService(connectionPool);
         this.orderMapper = new OrderMapper(connectionPool);
-
     }
 
-    public void setRoutes(JavalinConfig config) {
+    public void setRoutes(JavalinConfig config){
+        //US1: bestil carport
+        config.routes.get("/order-carport.html", ctx -> renderOrderCarport(ctx));
+        config.routes.post("/order/add", ctx -> addOrder(ctx));
+        //US4: se mine ordrer
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
     }
 
-    public void showMyOrders(Context ctx) throws DatabaseException {
+    // ---- US1 : bestil carport ----
+
+    //Viser bestillingsformularen
+    public void renderOrderCarport(Context ctx){
+        ctx.render("order-carport.html");
+    }
+
+    private void addOrder(Context ctx) throws DatabaseException {
+        //Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        //Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        //Kontrollerer, at brugeren er en kunde
+        if (!(user instanceof Customer customer)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+        try {
+            //Henter målene fra formularen og laver dem om til tal
+            int length = Integer.parseInt(ctx.formParam("length"));
+            int width = Integer.parseInt(ctx.formParam("width"));
+            int height = Integer.parseInt(ctx.formParam("height"));
+
+            //Tjekker at målene ligger inden for grænserne
+            orderService.sizeValidation(length, width, height);
+            //Gemmer carporten og orderen i databasen
+            Order order = orderService.createOrder(length, width, height, customer);
+            //Sender orderen videre til bekræftelsessiden
+            ctx.attribute("order", order);
+            ctx.render("order-confirmation.html");
+        } catch (IllegalUserDataException e) {
+            //Målene er uden for grænserne. Fejlbeskeden vises på formularen
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("order-carport.html");
+        } catch (DatabaseException e) {
+            //Noget gik galt i databasen. Fejlbeskeden vises på formularen
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("order-carport.html");
+        } catch (NumberFormatException e) {
+            //Et felt er tomt så det kan ikke laves om til et tal, fejlbeskedn vises på formularen
+            ctx.attribute("errorMessage", "Et felt mangler, udfyld venligst længde, bredde og højde");
+            ctx.render("order-carport.html");
+        }
+    }
+
+    // ---- US4: se mine ordrer ----
+        public void showMyOrders(Context ctx) throws DatabaseException {
 
         //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
@@ -81,8 +136,7 @@ public class OrderController {
         int orderId;
 
         //Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
-        try {
-            orderId = Integer.parseInt(ctx.pathParam("id"));
+        try{  orderId = Integer.parseInt(ctx.pathParam("id"));
         } catch (NumberFormatException e) {
             ctx.status(404).result("Ordren blev ikke fundet.");
             return;
