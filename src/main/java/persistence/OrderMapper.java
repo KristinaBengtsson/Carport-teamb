@@ -154,7 +154,7 @@ public class OrderMapper {
         String sql = """
            SELECT o.order_id, o.created_at, o.status,
                    c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
-                   c.phone_number AS customer_phone, c.address AS customer_address,
+                   c.phone_number AS customer_phonenumber, c.address AS customer_address,
                    s.user_id AS seller_id, s.name AS seller_name
            FROM orders o
            JOIN users c      ON o.customer_id = c.user_id
