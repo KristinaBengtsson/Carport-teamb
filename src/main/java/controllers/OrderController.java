@@ -2,12 +2,12 @@ package controllers;
 
 import entities.orders.Order;
 import entities.users.Customer;
+import entities.users.Seller;
 import entities.users.User;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import org.jetbrains.annotations.NotNull;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import services.OrderService;
@@ -36,7 +36,7 @@ public class OrderController {
 
         //US7: tage ordre og se kundens oplysninger
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
-        config.routes.post("/seller-orders/{id}/take", ctx -> takeOrder(ctx));
+        config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -165,9 +165,46 @@ public class OrderController {
     }
 
 
-    // US7
-    private void showSellerOrder (Context ctx){
+    // ---- US7: tage ordre og se kundens oplysninger ----
+    private void showSellerOrder (Context ctx) throws DatabaseException {
+        // Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
 
+        // Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        // Kontrollerer, at brugeren er sælger eller admin (Admin extends Seller)
+        if (!(user instanceof Seller seller)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        int orderId;
+
+        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Henter ordren ud fra id'et - sælger og admin må se alle ordrer
+        Order order = orderService.getOrderById(orderId);
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Sender ordren og sælgerens navn videre til HTML-siden
+        ctx.attribute("order", order);
+        ctx.attribute("sellerName", seller.getName());
+
+        ctx.render("seller-order.html");
     }
 
 
