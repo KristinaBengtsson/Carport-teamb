@@ -14,6 +14,8 @@ public class Order {
     OrderStatus status;
     private Double totalPrice;
     LocalDateTime date;
+    private double costPrice;
+
 
     public Order(int orderId, LocalDateTime date, Double totalPrice, OrderStatus status, Carport carport, Seller seller, Customer customer) {
         this.orderId = orderId;
@@ -86,4 +88,8 @@ public class Order {
     public void setSeller(Seller seller) {
         this.seller = seller;
     }
+
+    public double getCostPrice() { return costPrice; }
+
+    public void setCostPrice(double costPrice) { this.costPrice = costPrice; }
 }

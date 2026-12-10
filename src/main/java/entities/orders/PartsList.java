@@ -1,5 +1,8 @@
 package entities.orders;
 
+import kotlin.collections.ArrayDeque;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class PartsList {
@@ -8,6 +11,7 @@ public class PartsList {
     private double totalPrice;
 
     public PartsList(){
+        this.lines = new ArrayList<>();
     }
 
     public PartsList(List<PartsListLine> lines){
