@@ -12,7 +12,7 @@
     <header class="site-header private-header"><div class="service">
         <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
     </div>
-        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><a href="/my-orders">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, <span th:text="${order.customer.name}"></span></span><a class="button outline" href="frontpage.html">Log ud</a></nav></header>
+        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><a href="/my-orders">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, <span th:text="${order.customer.name}"></span></span><a class="button outline" href="/logout">Log ud</a></nav></header>
     <main class="content"><p class="crumb">MIN KONTO　/　ORDRE MODTAGET</p>
         <article class="receipt"><strong class="eyebrow">01 / BESTILLING MODTAGET</strong><h1>Tak for din bestilling, <span th:text="${order.customer.name}"></span></h1>
             <p class="lead dark">Vi har modtaget dine ønsker og går nu i gang med at beregne et tilbud på din carport.</p>
