@@ -251,7 +251,7 @@ public class OrderMapper {
         return getOrders("o.seller_id IS NULL", null);
     }
 
-    // Henter alle ordrer (kan bruges til admin)
+    // Henter alle ordrer
     public List<Order> getAllOrders() throws DatabaseException {
         return getOrders("TRUE", null);
     }
@@ -322,7 +322,6 @@ public class OrderMapper {
                             rs.getString("customer_address")
                     );
 
-                    // Henter sælgerens ID
                     Integer assignedSellerId = rs.getObject("seller_id", Integer.class);
 
                     Seller seller = null;
@@ -351,7 +350,6 @@ public class OrderMapper {
                     BigDecimal price = rs.getBigDecimal("total_price");
                     Double totalPrice = price == null ? null : price.doubleValue();
 
-                    // Opretter ordren med alle oplysningerne
                     Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),

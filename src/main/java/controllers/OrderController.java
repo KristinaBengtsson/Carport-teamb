@@ -264,7 +264,7 @@ public class OrderController {
         // Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
 
-        // Hvis brugeren ikke er logget ind, sendes vedkommende til login
+        //Kontrollér om brugeren er logget ind
         if (user == null) {
             ctx.redirect("/login.html");
             return;
@@ -291,10 +291,5 @@ public class OrderController {
 
         ctx.render("seller.html");
     }
-
-
-
-
-
 
 }
