@@ -2,12 +2,14 @@ package services;
 
 import entities.orders.Carport;
 import entities.orders.Order;
+import entities.orders.PartsList;
 import entities.users.Customer;
 import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
+import persistence.PartsListMapper;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,10 +25,12 @@ public class OrderService {
 
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
+    private final PartsListMapper partsListMapper;
 
     public OrderService(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
         this.orderMapper = new OrderMapper(connectionPool);
+        this.partsListMapper = new PartsListMapper(connectionPool);
     }
 
     //Carportens mål skal ligge inden for grænserne.
@@ -54,7 +58,6 @@ public class OrderService {
         return order;
     }
 
-
     //Henter alle ordrer, der tilhører en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         return orderMapper.getOrdersByCustomerId(customerId);
@@ -65,6 +68,10 @@ public class OrderService {
         return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
     }
 
+    //Styklisten til en ordre (US-8 sælger, US-13 kunde efter betaling)
+    public PartsList getPartsList(int carportId) throws DatabaseException {
+        return partsListMapper.getPartsListByCarportId(carportId);
+    }
 
     // US-7: Henter en ordre ud fra ordre-id'et til sælger og admin
     public Order getOrderById(int orderId) throws DatabaseException {
@@ -76,6 +83,19 @@ public class OrderService {
         return orderMapper.assignSeller(orderId, sellerId);
     }
 
+    // Henter sælgerens egne ordrer
+    public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
+        return orderMapper.getOrdersBySellerId(sellerId);
+    }
 
+    // Henter ordrer uden en tilknyttet sælger
+    public List<Order> getUnassignedOrders() throws DatabaseException {
+        return orderMapper.getUnassignedOrders();
+    }
+
+    // Henter alle ordrer
+    public List<Order> getAllOrders() throws DatabaseException {
+        return orderMapper.getAllOrders();
+    }
 
 }

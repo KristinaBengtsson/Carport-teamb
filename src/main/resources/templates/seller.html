@@ -16,21 +16,34 @@
         <nav class="nav">
             <a class="logo" href="seller.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
             <div class="menu-actions">
-                <a class="active" href="seller.html">Ordreoversigt</a>
+                <a class="active" href="/seller/orders">Ordreoversigt</a>
                 <a href="seller.html">Mine ordrer</a>
-                <span>Sælger · Mette</span>
-                <a class="button outline" href="frontpage.html">Log ud</a>
+                <span> Sælger · <span th:text="${sellerName}">Mette</span></span>
+                <a class="button outline" href="/logout">Log ud</a>
             </div>
         </nav>
     </header>
     <main class="content seller-content">
         <p class="crumb">SÆLGERPORTAL　/　ORDREOVERSIGT</p>
         <h1>Ordreoversigt</h1>
-        <p class="lead">Velkommen, Mette. Overtag nye bestillinger og følg dine igangværende tilbud.</p>
+        <p class="lead">
+            Velkommen, <span th:text="${sellerName}">Mette</span>.
+            Overtag nye bestillinger og følg dine igangværende tilbud.
+        </p>
         <div class="seller-metrics">
-            <article><strong>3</strong><span>Nye ordrer uden sælger</span></article>
-            <article><strong>4</strong><span>Mine aktive ordrer</span></article>
-            <article><strong>1</strong><span>Afventer kundens svar</span></article>
+
+            <!-- Antal ordrer, der endnu ikke har en sælger -->
+            <article>
+                <strong th:text="${#lists.size(unassignedOrders)}">0</strong>
+                <span>Nye ordrer uden sælger</span>
+            </article>
+
+            <!-- Antal ordrer, der er tilknyttet den aktuelle sælger -->
+            <article>
+                <strong th:text="${#lists.size(myOrders)}">0</strong>
+                <span>Mine ordrer</span>
+            </article>
+
         </div>
         <h2>Nye ordrer uden sælger</h2>
         <div class="table-scroll seller-table">
@@ -39,38 +52,57 @@
                     <th>Ordrenr.</th>
                     <th>Dato</th>
                     <th>Kunde</th>
-                    <th>Status</th>
+                    <th>Ordrestatus</th>
                     <th>Betaling</th>
-                    <th>Pris inkl. moms</th>
+                    <th>Samlet pris</th>
+                    <th>Tilknyttet sælger</th>
                     <th>Handling</th>
                 </tr></thead>
                 <tbody>
-                <tr>
-                    <td><strong>#1045</strong></td>
-                    <td>01.12.2026</td>
-                    <td>Liv Pedersen</td>
-                    <td><span class="status">Ny</span></td>
-                    <td>Ikke betalt</td>
-                    <td>–</td>
-                    <td><a href="seller-order.html">Overtag →</a></td>
+                <tr th:each="order : ${unassignedOrders}">
+
+                    <td>
+                        <strong th:text="${'#' + order.orderId}">#1045</strong>
+                    </td>
+
+                    <td th:text="${#temporals.format(order.date, 'dd.MM.yyyy')}">
+                        01.12.2026
+                    </td>
+
+                    <td>
+                        <strong th:text="${order.customer.name}">Kundenavn</strong>
+                        <div th:text="${order.customer.email}">email</div>
+                        <div th:text="${order.customer.phoneNumber}">Telefon</div>
+                    </td>
+
+                    <td>
+                        <span class="status" th:text="${order.status}">NEW</span>
+                    </td>
+
+                    <td>
+                        <span th:if="${!order.isPaid}" class="status unpaid">Ikke betalt</span>
+                        <span th:if="${order.isPaid}" class="status paid">Betalt</span>
+                    </td>
+
+                    <td>
+        <span th:if="${order.totalPrice != null}"
+              th:text="${order.totalPrice + ' kr.'}">Pris</span>
+                        <span th:if="${order.totalPrice == null}">–</span>
+                    </td>
+
+                    <td>Ikke tildelt</td>
+
+                    <td>
+                        <form th:action="@{/seller-orders/{id}/takeOrder(id=${order.orderId})}"
+                              method="post">
+                            <button type="submit">Overtag →</button>
+                        </form>
+                    </td>
+
                 </tr>
-                <tr>
-                    <td><strong>#1044</strong></td>
-                    <td>01.12.2026</td>
-                    <td>Jonas Nielsen</td>
-                    <td><span class="status">Ny</span></td>
-                    <td>Ikke betalt</td>
-                    <td>–</td>
-                    <td><a href="seller-order.html">Overtag →</a></td>
-                </tr>
-                <tr>
-                    <td><strong>#1041</strong></td>
-                    <td>28.11.2026</td>
-                    <td>Anders Jensen</td>
-                    <td><span class="status">Ny</span></td>
-                    <td>Ikke betalt</td>
-                    <td>–</td>
-                    <td><a href="seller-order.html">Se ordre →</a></td>
+
+                <tr th:if="${#lists.isEmpty(unassignedOrders)}">
+                    <td colspan="8">Der er ingen nye ordrer.</td>
                 </tr>
                 </tbody>
             </table>
@@ -82,47 +114,56 @@
                     <th>Ordrenr.</th>
                     <th>Dato</th>
                     <th>Kunde</th>
-                    <th>Status</th>
+                    <th>Ordrestatus</th>
                     <th>Betaling</th>
-                    <th>Pris inkl. moms</th>
+                    <th>Samlet pris</th>
+                    <th>Tilknyttet sælger</th>
                     <th>Handling</th>
                 </tr></thead>
                 <tbody>
-                <tr>
-                    <td><strong>#1042</strong></td>
-                    <td>01.12.2026</td>
-                    <td>Anders Jensen</td>
-                    <td><span class="status offer">Tilbud sendt</span></td>
-                    <td>Ikke betalt</td>
-                    <td>24.995,00 kr.</td>
-                    <td><a href="seller-order.html">Se ordre →</a></td>
+                <tr th:each="order : ${myOrders}">
+
+                    <td>
+                        <strong th:text="${'#' + order.orderId}">#1042</strong>
+                    </td>
+
+                    <td th:text="${#temporals.format(order.date, 'dd.MM.yyyy')}">
+                        01.12.2026
+                    </td>
+
+                    <td>
+                        <strong th:text="${order.customer.name}">Kundenavn</strong>
+                        <div th:text="${order.customer.email}">email</div>
+                        <div th:text="${order.customer.phoneNumber}">Telefon</div>
+                    </td>
+
+                    <td>
+                        <span class="status" th:text="${order.status}">PROCESSING</span>
+                    </td>
+
+                    <td>
+                        <span th:if="${!order.isPaid}" class="status unpaid">Ikke betalt</span>
+                        <span th:if="${order.isPaid}" class="status paid">Betalt</span>
+                    </td>
+
+                    <td>
+        <span th:if="${order.totalPrice != null}"
+              th:text="${order.totalPrice + ' kr.'}">Pris</span>
+                        <span th:if="${order.totalPrice == null}">–</span>
+                    </td>
+
+                    <td th:text="${order.seller.name}">Sælgernavn</td>
+
+                    <td>
+                        <a th:href="@{/seller-orders/{id}(id=${order.orderId})}">
+                            Se ordre →
+                        </a>
+                    </td>
+
                 </tr>
-                <tr>
-                    <td><strong>#1040</strong></td>
-                    <td>27.11.2026</td>
-                    <td>Sofie Larsen</td>
-                    <td><span class="status">Accepteret</span></td>
-                    <td>Afventer</td>
-                    <td>31.995,00 kr.</td>
-                    <td><a href="seller-order.html">Se ordre →</a></td>
-                </tr>
-                <tr>
-                    <td><strong>#1038</strong></td>
-                    <td>24.11.2026</td>
-                    <td>Anders Jensen</td>
-                    <td><span class="status">Under behandling</span></td>
-                    <td>Ikke betalt</td>
-                    <td>–</td>
-                    <td><a href="seller-order.html">Se ordre →</a></td>
-                </tr>
-                <tr>
-                    <td><strong>#1036</strong></td>
-                    <td>20.11.2026</td>
-                    <td>Henrik Madsen</td>
-                    <td><span class="status paid">Betalt</span></td>
-                    <td><span class="status paid">Betalt</span></td>
-                    <td>27.495,00 kr.</td>
-                    <td><a href="seller-order.html">Se ordre →</a></td>
+
+                <tr th:if="${#lists.isEmpty(myOrders)}">
+                    <td colspan="8">Du har ingen tilknyttede ordrer.</td>
                 </tr>
                 </tbody>
             </table>
