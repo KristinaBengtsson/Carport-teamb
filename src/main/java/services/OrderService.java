@@ -26,4 +26,9 @@ public class OrderService {
     public Order getOrderByIdAndCustomerId(int orderId, int customerId) throws DatabaseException {
         return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
     }
+
+    //Henter alle ordrer til sælgerens ordreoversigt
+    public List<Order> getAllOrders() throws DatabaseException {
+        return orderMapper.getAllOrders();
+    }
 }

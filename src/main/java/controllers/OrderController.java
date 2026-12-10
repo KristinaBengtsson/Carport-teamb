@@ -2,6 +2,7 @@ package controllers;
 
 import entities.orders.Order;
 import entities.users.Customer;
+import entities.users.Seller;
 import entities.users.User;
 import exceptions.DatabaseException;
 import io.javalin.config.JavalinConfig;
@@ -28,6 +29,7 @@ public class OrderController {
     public void setRoutes(JavalinConfig config) {
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
+        config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
     }
 
     public void showMyOrders(Context ctx) throws DatabaseException {
@@ -103,5 +105,31 @@ public class OrderController {
         ctx.attribute("customerName", customer.getName());
 
         ctx.render("order.html");
+    }
+
+    public void showAllOrders(Context ctx) throws DatabaseException {
+
+        //Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        //Kontrollerer, om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        //Kontrollerer, om brugeren er en sælger
+        if (!(user instanceof Seller)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        //Henter alle ordrer fra databasen
+        List<Order> orders = orderService.getAllOrders();
+
+        //Sender ordrelisten videre til HTML-siden
+        ctx.attribute("orders", orders);
+
+        ctx.render("seller-orders.html");
     }
 }
