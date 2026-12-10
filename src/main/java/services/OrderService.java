@@ -2,12 +2,14 @@ package services;
 
 import entities.orders.Carport;
 import entities.orders.Order;
+import entities.orders.PartsList;
 import entities.users.Customer;
 import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
+import persistence.PartsListMapper;
 
 import java.sql.SQLException;
 import java.time.LocalDateTime;
@@ -25,10 +27,12 @@ public class OrderService {
 
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
+    private final PartsListMapper partsListMapper;
 
-    public OrderService(ConnectionPool connectionPool) {
+    public OrderService(ConnectionPool connectionPool, PartsListMapper partsListMapper) {
         this.connectionPool = connectionPool;
         this.orderMapper = new OrderMapper(connectionPool);
+        this.partsListMapper = partsListMapper;
     }
 
     //Carportens mål skal ligge inden for grænserne.
@@ -65,5 +69,10 @@ public class OrderService {
     //Henter én bestemt ordre, hvis den tilhører den angivne kunde
     public Order getOrderByIdAndCustomerId(int orderId, int customerId) throws DatabaseException {
         return orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+    }
+
+    //Styklisten til en ordre (US-8 sælger, US-13 kunde efter betaling)
+    public PartsList getPartsList(int carportId) throws DatabaseException {
+        return partsListMapper.getPartsListByCarportId(carportId);
     }
 }
