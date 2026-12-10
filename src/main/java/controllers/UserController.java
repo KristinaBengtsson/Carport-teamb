@@ -68,7 +68,8 @@ public void setRoutes(JavalinConfig config){
 
             switch (user.getUserType()) {
                 case CUSTOMER -> ctx.redirect("/my-orders");
-                case SELLER, ADMIN -> ctx.redirect("/admin-orders");
+                case SELLER -> ctx.redirect("/seller/orders");
+                case ADMIN -> ctx.redirect("/admin-orders");
             }
         } catch (IllegalUserDataException | DatabaseException e) {
             ctx.attribute("message", e.getMessage());
