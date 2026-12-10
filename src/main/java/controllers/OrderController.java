@@ -29,6 +29,7 @@ public class OrderController {
         //US1: bestil carport
         config.routes.get("/order-carport.html", ctx -> renderOrderCarport(ctx));
         config.routes.post("/order/add", ctx -> addOrder(ctx));
+
         //US4: se mine ordrer
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
@@ -36,6 +37,9 @@ public class OrderController {
         //US7: tage ordre og se kundens oplysninger
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
         config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
+
+        // US6: Sælgerens ordreoversigt
+        config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -89,7 +93,7 @@ public class OrderController {
     }
 
     // ---- US4: se mine ordrer ----
-        public void showMyOrders(Context ctx) throws DatabaseException {
+    public void showMyOrders(Context ctx) throws DatabaseException {
 
         //Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
@@ -253,6 +257,40 @@ public class OrderController {
         showSellerOrder(ctx);
     }
 
+    // ---- US6: Sælgerens ordreoversigt ----
+
+    public void showAllOrders(Context ctx) throws DatabaseException {
+
+        // Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        // Hvis brugeren ikke er logget ind, sendes vedkommende til login
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        // Kun sælgere må se denne side
+        if (!(user instanceof Seller seller) || user.getUserType() != UserType.SELLER) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        // Henter sælgerens egne ordrer
+        List<Order> myOrders =
+                orderService.getOrdersBySellerId(seller.getUserId());
+
+        // Henter ordrer, som endnu ikke har en sælger
+        List<Order> unassignedOrders =
+                orderService.getUnassignedOrders();
+
+        // Sender oplysningerne videre til HTML-siden
+        ctx.attribute("sellerName", seller.getName());
+        ctx.attribute("myOrders", myOrders);
+        ctx.attribute("unassignedOrders", unassignedOrders);
+
+        ctx.render("seller.html");
+    }
 
 
 

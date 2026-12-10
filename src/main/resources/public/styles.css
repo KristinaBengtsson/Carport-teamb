@@ -160,6 +160,7 @@ td:first-child { color: var(--blue); }
 .status.paid { background: #ddeae2; }
 .status.cancelled { background: #efe2df; }
 .status.current { background: #dce8f1; }
+.status.unpaid { background: #f3dddd; color: #8b2525; font-weight: 600; }
 
 .order-overview { padding: 28px; background: white; }
 .order-overview__header {
@@ -299,3 +300,5 @@ td:first-child { color: var(--blue); }
     padding: 0.75rem 1rem;
     border-left: 4px solid #b00020;
 }
+
+
