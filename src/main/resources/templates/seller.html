@@ -80,7 +80,8 @@
                     </td>
 
                     <td>
-                        <span class="status unpaid">Ikke betalt</span>
+                        <span th:if="${!order.isPaid}" class="status unpaid">Ikke betalt</span>
+                        <span th:if="${order.isPaid}" class="status paid">Betalt</span>
                     </td>
 
                     <td>
@@ -141,7 +142,8 @@
                     </td>
 
                     <td>
-                        <span class="status unpaid">Ikke betalt</span>
+                        <span th:if="${!order.isPaid}" class="status unpaid">Ikke betalt</span>
+                        <span th:if="${order.isPaid}" class="status paid">Betalt</span>
                     </td>
 
                     <td>

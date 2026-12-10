@@ -157,7 +157,7 @@ td:first-child { color: var(--blue); }
 .status { display: inline-block; padding: 5px 10px; background: #e9edf0; font-size: 12px; white-space: nowrap; }
 .status.offer { background: #ebe2cc; }
 .status.accepted { background: #dce8f1; }
-.status.paid { background: #ddeae2; }
+.status.paid { background: #dff2e3; color: #246b37; font-weight: 600; }
 .status.cancelled { background: #efe2df; }
 .status.current { background: #dce8f1; }
 .status.unpaid { background: #f3dddd; color: #8b2525; font-weight: 600; }
