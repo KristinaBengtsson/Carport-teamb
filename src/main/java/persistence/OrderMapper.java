@@ -9,7 +9,6 @@ import exceptions.DatabaseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -146,118 +145,103 @@ public class OrderMapper {
     }
 
 
-    //Henter alle ordrer med oplysninger om kunde, sælger og carport
-    public List<Order> getAllOrders() throws DatabaseException {
+    //---US7 - Sælger: tage ordre og se kundens info----
 
-        List<Order> orders = new ArrayList<>();
+    // Henter en bestemt ordre ved dens ordre-id
+    public Order getOrderById(int orderId) throws DatabaseException {
 
-        // SQL-forespørgsel: Henter ordrer og tilhørende oplysninger
+        //SQL-forespørgsel:
         String sql = """
-            SELECT
-                o.order_id,
-                o.created_at,
-                o.status,
-                o.total_price,
+           SELECT o.order_id, o.created_at, o.status,
+                   c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+                   c.phone_number AS customer_phonenumber, c.address AS customer_address,
+                   s.user_id AS seller_id, s.name AS seller_name
+           FROM orders o
+           JOIN users c      ON o.customer_id = c.user_id
+           LEFT JOIN users s ON o.seller_id = s.user_id
+           WHERE o.order_id = ?
+           """;
 
-                customer.user_id AS customer_id,
-                customer.name AS customer_name,
-                customer.email AS customer_email,
-                customer.phone_number AS customer_phone,
-                customer.address AS customer_address,
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
 
-                seller.user_id AS seller_id,
-                seller.name AS seller_name,
-                seller.email AS seller_email,
-                seller.phone_number AS seller_phone,
-                seller.address AS seller_address,
+            ps.setInt(1, orderId);
 
-                c.carport_id,
-                c.length,
-                c.width,
-                c.height
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
 
-            FROM orders o
+                    // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
+                    // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
+                    Customer customer = new Customer(
+                            rs.getInt("customer_id"),
+                            rs.getString("customer_name"),
+                            rs.getString("customer_email"), null,
+                            rs.getString("customer_phonenumber"),
+                            rs.getString("customer_address")
+                    );
 
-            JOIN users customer
-                ON o.customer_id = customer.user_id
+                    // Hvis seller_id er NULL, har ingen sælger taget ordren, og seller forbliver null
+                    // getInt giver 0 ved NULL - boolean wasNull() tjekker, om ordren mangler en sælger
+                    Seller seller = null;
+                    int sellerId = rs.getInt("seller_id");
+                    if (!rs.wasNull()) {
+                        // Kun id og navn bruges på siden, resten sættes til null
+                        seller = new Seller(sellerId, rs.getString("seller_name"), null, null, null, null);
+                    }
 
-            LEFT JOIN users seller
-                ON o.seller_id = seller.user_id
 
-            JOIN carport c
-                ON o.carport_id = c.carport_id
+                    // Samler ordren med kunde og sælger.
+                    return new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            0,
+                            OrderStatus.valueOf(rs.getString("status")),
+                            null,
+                            seller,
+                            customer
+                    );
+                }
+            }
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
+        }
+        return null;
+    }
 
-            ORDER BY o.created_at DESC
+
+    // Tilknytter kun en sælger til en ordre hvis ordren er ny og ingen sælger har taget den endnu.
+    // boolean: Returnerer true, hvis sælgeren fik ordren, og false, hvis den allerede var taget.
+    public boolean assignSeller(int orderId, int sellerId) throws DatabaseException {
+
+        //SQL-forespørgsel:Sæt sælger og status PROCESSING - kun hvis ordren er NEW og uden sælger
+        String sql = """
+            UPDATE orders
+            SET seller_id = ?, status = 'PROCESSING'
+            WHERE order_id = ?
+            AND seller_id IS NULL
+            AND status = 'NEW'
             """;
 
         try (Connection connection = connectionPool.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            while (rs.next()) {
+            ps.setInt(1, sellerId);
+            ps.setInt(2, orderId);
 
-                // Henter kundens oplysninger og opretter et Customer-objekt
-                Customer customer = new Customer(
-                        rs.getInt("customer_id"),
-                        rs.getString("customer_name"),
-                        rs.getString("customer_email"),
-                        null,
-                        rs.getString("customer_phone"),
-                        rs.getString("customer_address")
-                );
-
-                // Henter sælgerens ID
-                Integer sellerId = (Integer) rs.getObject("seller_id");
-
-                Seller seller = null;
-
-                // Hvis ordren har en tilknyttet sælger, opretter vi et Seller-objekt
-                if (sellerId != null) {
-                    seller = new Seller(
-                            sellerId,
-                            rs.getString("seller_name"),
-                            rs.getString("seller_email"),
-                            null,
-                            rs.getString("seller_phone"),
-                            rs.getString("seller_address")
-                    );
-                }
-
-                // Opretter et Carport-objekt med carportens mål
-                Carport carport = new Carport(
-                        rs.getInt("carport_id"),
-                        rs.getInt("length"),
-                        rs.getInt("width"),
-                        rs.getInt("height")
-                );
-
-                // Henter ordreprisen
-                BigDecimal price = rs.getBigDecimal("total_price");
-                Double totalPrice = price == null ? null : price.doubleValue();
-
-                // Opretter et Order-objekt med alle oplysningerne
-                Order order = new Order(
-                        rs.getInt("order_id"),
-                        rs.getTimestamp("created_at").toLocalDateTime(),
-                        totalPrice,
-                        OrderStatus.valueOf(rs.getString("status")),
-                        carport,
-                        seller,
-                        customer
-                );
-
-                // Tilføjer ordren til listen
-                orders.add(order);
-            }
+            // executeUpdate returnerer antallet af ændrede rækker:
+            // 1 = sælgeren fik ordren, 0 = ordren var allerede taget (eller ikke NEW)
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
 
         } catch (SQLException e) {
-            throw new DatabaseException(
-                    "Kunne ikke hente alle ordrer",
-                    e.getMessage()
-            );
+            throw new DatabaseException("Kunne ikke tilknytte sælgeren til ordren", e.getMessage());
         }
-
-        return orders;
     }
+
+
+
+
+
+
 
 }
