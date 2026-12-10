@@ -13,14 +13,14 @@ import java.util.List;
 // så vi kan unit-teste den med en hjemmelavet liste uden database.
 public class PartsListCalculator {
 
-    // Skal en regel ændres efter snak med vejleder, ændres den her og ikke inde i metoderne.
-    public static final int RAFTER_SPACING = 00;          // cm mellem spærene (CP01 siger max 60)
-    public static final int FRONT_OVERHANG = 00;         // cm fra forkant til første stolpe
-    public static final int BACK_OVERHANG = 00;           // cm fra sidste stolpe til bagkant
-    public static final int MAX_POST_DISTANCE = 00;      // cm max mellem to stolper
-    public static final int POST_BURIED = 00;             // cm stolpen graves ned i jorden
-    public static final int ROOF_PANEL_COVER_WIDTH = 00; // cm en tagplade dækker i bredden efter overlap
-    public static final int ROOF_PANEL_OVERLAP = 00;      // cm overlap, hver gang tagplader samles på langs
+    // Skal en regel ændres efter snak med Signe, ændres den her og ikke inde i metoderne.
+    public static final int RAFTER_SPACING = 0;          // cm mellem spærene (CP01 siger max 60)
+    public static final int FRONT_OVERHANG = 0;         // cm fra forkant til første stolpe
+    public static final int BACK_OVERHANG = 0;           // cm fra sidste stolpe til bagkant
+    public static final int MAX_POST_DISTANCE = 0;      // cm max mellem to stolper
+    public static final int POST_BURIED = 0;             // cm stolpen graves ned i jorden
+    public static final int ROOF_PANEL_COVER_WIDTH = 0; // cm en tagplade dækker i bredden efter overlap
+    public static final int ROOF_PANEL_OVERLAP = 0;      // cm overlap, hver gang tagplader samles på langs
 
     // Typerne svarer til CHECK-constrainten på material.type
     public static final String POST = "post";

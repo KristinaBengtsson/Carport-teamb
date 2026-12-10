@@ -29,10 +29,10 @@ public class OrderService {
     private final OrderMapper orderMapper;
     private final PartsListMapper partsListMapper;
 
-    public OrderService(ConnectionPool connectionPool, PartsListMapper partsListMapper) {
+    public OrderService(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
         this.orderMapper = new OrderMapper(connectionPool);
-        this.partsListMapper = partsListMapper;
+        this.partsListMapper = new PartsListMapper(connectionPool);
     }
 
     //Carportens mål skal ligge inden for grænserne.
