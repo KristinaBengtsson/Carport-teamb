@@ -10,8 +10,6 @@ import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import persistence.PartsListMapper;
-
-import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -60,7 +58,6 @@ public class OrderService {
         return order;
     }
 
-
     //Henter alle ordrer, der tilhører en bestemt kunde
     public List<Order> getOrdersByCustomerId(int customerId) throws DatabaseException {
         return orderMapper.getOrdersByCustomerId(customerId);
@@ -75,4 +72,15 @@ public class OrderService {
     public PartsList getPartsList(int carportId) throws DatabaseException {
         return partsListMapper.getPartsListByCarportId(carportId);
     }
+
+    // US-7: Henter en ordre ud fra ordre-id'et til sælger og admin
+    public Order getOrderById(int orderId) throws DatabaseException {
+        return orderMapper.getOrderById(orderId);
+    }
+
+    // US-7: Tilknytter sælgeren til ordren. Returnerer false, hvis ordren allerede er taget
+    public boolean takeOrder(int orderId, int sellerId) throws DatabaseException {
+        return orderMapper.assignSeller(orderId, sellerId);
+    }
+
 }

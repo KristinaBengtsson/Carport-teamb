@@ -1,8 +1,8 @@
 package controllers;
 
 import entities.orders.Order;
-import entities.users.Customer;
-import entities.users.User;
+import entities.users.*;
+import enums.UserType;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
@@ -32,6 +32,10 @@ public class OrderController {
         //US4: se mine ordrer
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrder(ctx));
+
+        //US7: tage ordre og se kundens oplysninger
+        config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
+        config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -158,4 +162,101 @@ public class OrderController {
 
         ctx.render("order.html");
     }
+
+
+    // ---- US7: tage ordre og se kundens oplysninger ----
+    private void showSellerOrder (Context ctx) throws DatabaseException {
+        // Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        // Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        // Kontrollerer, at brugeren er sælger eller admin (Admin extends Seller)
+        if (!(user instanceof Seller seller)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        int orderId;
+
+        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Henter ordren ud fra id'et - sælger og admin må se alle ordrer
+        Order order = orderService.getOrderById(orderId);
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Sender ordren og sælgerens navn videre til HTML-siden
+        ctx.attribute("order", order);
+        ctx.attribute("sellerName", seller.getName());
+
+        ctx.render("seller-order.html");
+    }
+
+    
+    private void takeOrder(Context ctx) throws DatabaseException {
+        // Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        // Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        // Kun sælgere må tage ordrer - admin tildeler sælgere på sin egen side
+        if (!(user instanceof Seller seller) || user.getUserType() != UserType.SELLER) {
+            ctx.status(403).result("Kun sælgere kan tage ordrer.");
+            return;
+        }
+
+        int orderId;
+
+        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        try {
+            // Sælgerens id kommer fra sessionen - aldrig fra formularen
+            boolean taken = orderService.takeOrder(orderId, seller.getUserId());
+            if (taken) {
+                // Succes: redirect, så et refresh ikke sender formularen igen
+                ctx.redirect("/seller-orders/" + orderId);
+                return;
+            }
+            // Allerede taget af en anden sælger
+            ctx.attribute("errorMessage", "Ordren er allerede taget af en anden sælger.");
+
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+
+        // Viser ordresiden igen - errorMessage følger med, fordi det er samme request.
+        // Findes ordren ikke, viser showSellerOrder selv "Ordren blev ikke fundet"
+        showSellerOrder(ctx);
+    }
+
+
+
+
+
+
+
 }

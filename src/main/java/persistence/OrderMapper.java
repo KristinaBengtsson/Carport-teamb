@@ -2,6 +2,8 @@ package persistence;
 
 import entities.orders.Carport;
 import entities.orders.Order;
+import entities.users.Customer;
+import entities.users.Seller;
 import enums.OrderStatus;
 import exceptions.DatabaseException;
 import org.slf4j.Logger;
@@ -141,4 +143,105 @@ public class OrderMapper {
         }
         return null;
     }
+
+
+    //---US7 - Sælger: tage ordre og se kundens info----
+
+    // Henter en bestemt ordre ved dens ordre-id
+    public Order getOrderById(int orderId) throws DatabaseException {
+
+        //SQL-forespørgsel:
+        String sql = """
+           SELECT o.order_id, o.created_at, o.status,
+                   c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+                   c.phone_number AS customer_phonenumber, c.address AS customer_address,
+                   s.user_id AS seller_id, s.name AS seller_name
+           FROM orders o
+           JOIN users c      ON o.customer_id = c.user_id
+           LEFT JOIN users s ON o.seller_id = s.user_id
+           WHERE o.order_id = ?
+           """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, orderId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+
+                    // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
+                    // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
+                    Customer customer = new Customer(
+                            rs.getInt("customer_id"),
+                            rs.getString("customer_name"),
+                            rs.getString("customer_email"), null,
+                            rs.getString("customer_phonenumber"),
+                            rs.getString("customer_address")
+                    );
+
+                    // Hvis seller_id er NULL, har ingen sælger taget ordren, og seller forbliver null
+                    // getInt giver 0 ved NULL - boolean wasNull() tjekker, om ordren mangler en sælger
+                    Seller seller = null;
+                    int sellerId = rs.getInt("seller_id");
+                    if (!rs.wasNull()) {
+                        // Kun id og navn bruges på siden, resten sættes til null
+                        seller = new Seller(sellerId, rs.getString("seller_name"), null, null, null, null);
+                    }
+
+
+                    // Samler ordren med kunde og sælger.
+                    return new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            0,
+                            OrderStatus.valueOf(rs.getString("status")),
+                            null,
+                            seller,
+                            customer
+                    );
+                }
+            }
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
+        }
+        return null;
+    }
+
+
+    // Tilknytter kun en sælger til en ordre hvis ordren er ny og ingen sælger har taget den endnu.
+    // boolean: Returnerer true, hvis sælgeren fik ordren, og false, hvis den allerede var taget.
+    public boolean assignSeller(int orderId, int sellerId) throws DatabaseException {
+
+        //SQL-forespørgsel:Sæt sælger og status PROCESSING - kun hvis ordren er NEW og uden sælger
+        String sql = """
+            UPDATE orders
+            SET seller_id = ?, status = 'PROCESSING'
+            WHERE order_id = ?
+            AND seller_id IS NULL
+            AND status = 'NEW'
+            """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, sellerId);
+            ps.setInt(2, orderId);
+
+            // executeUpdate returnerer antallet af ændrede rækker:
+            // 1 = sælgeren fik ordren, 0 = ordren var allerede taget (eller ikke NEW)
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke tilknytte sælgeren til ordren", e.getMessage());
+        }
+    }
+
+
+
+
+
+
+
 }

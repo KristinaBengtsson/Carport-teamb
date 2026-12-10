@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Bestil en carport på mål, følg dit tilbud og hent din stykliste hos Fog.">
-    <title>Sælgerordre #1041 · Fog</title>
+    <title th:text="'Sælgerordre #' + ${order.orderId} + ' · Fog'"></title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -18,21 +18,55 @@
             <div class="menu-actions">
                 <a class="active" href="seller.html">Ordreoversigt</a>
                 <a href="seller.html">Mine ordrer</a>
-                <span>Sælger · Mette</span>
-                <a class="button outline" href="frontpage.html">Log ud</a>
+                <!-- Viser den indloggede sælgers navn -->
+                <span>Sælger · <span th:text="${sellerName}"></span></span>
+                <a class="button outline" href="/logout">Log ud</a>
             </div>
         </nav>
     </header>
     <main class="content seller-content">
         <a href="seller.html">← Ordreoversigt</a>
         <div class="title-row seller-order-title">
-            <h1>Ordre #1041</h1>
-            <a class="button primary" href="seller-order.html">Overtag ordre</a>
+            <!-- Ordrenummer -->
+            <h1>Ordre #<span th:text="${order.orderId}"></span></h1>
+            <!-- Knappen vises kun, hvis ingen sælger har taget ordren endnu.
+                POST, fordi knappen ændrer data -->
+            <form method="post" th:action="@{/seller-orders/{id}/takeOrder(id=${order.orderId})}"
+                  th:if="${order.seller == null}">
+                <button class="button primary" type="submit">Tag ordre</button>
+            </form>
         </div>
-        <p class="muted">Ny　·　Bestilt 28. november 2026　·　Ingen sælger tildelt</p>
+
+        <!-- Statuslinje: ordrens status + bestillingsdato + tildelt sælger -->
+        <p class="muted">
+            <!-- Sætter status fra enum til dansk tekst -->
+            <span th:text="${order.status.name() == 'NEW' ? 'Ny' :
+                 (order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                 (order.status.name() == 'PENDING' ? 'Tilbud sendt' :
+                 (order.status.name() == 'ACCEPTED' ? 'Accepteret' :
+                 (order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                 (order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                 'Ukendt status')))))}">Ny</span>
+
+            <!-- Bestillingsdato -->
+            　·　Bestilt <span th:text="${#temporals.format(order.date, 'dd. MMMM yyyy')}">28. november 2026</span>
+            <!-- Sælger eller ingen sælger tildelt -->
+            　·　<span th:text="${order.seller == null ? 'Ingen sælger tildelt' : 'Sælger: ' + order.seller.name}">
+            Ingen sælger tildelt</span>
+        </p>
+
+        <!-- Fejlbesked, fx hvis ordren allerede er taget af en anden sælger -->
+        <p class="danger" th:if="${errorMessage}" th:text="${errorMessage}"></p>
         <div class="seller-info-grid">
+            <!-- Kundens kontaktoplysninger -->
             <article><h2>Kundeoplysninger</h2>
-                <p>Anders Jensen<br>anders.jensen@mail.dk · +45 22 34 56 78<br>Skovvej 18, 2800 Kongens Lyngby</p></article>
+                <p>
+                    <span th:text="${order.customer.name}">Anders Jensen</span><br>
+                    <span th:text="${order.customer.email}">anders.jensen@mail.dk</span>
+                    · <span th:text="${order.customer.phoneNumber}">+45 22 34 56 78</span><br>
+                    <span th:text="${order.customer.address}">Skovvej 18, 2800 Kongens Lyngby</span>
+                </p></article>
+
             <article><h2>Carportens mål</h2>
                 <p>Bredde: 600 cm　·　Længde: 780 cm<br>Højde: 240 cm<br>Betalingsstatus: Ikke betalt</p></article>
         </div>
