@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Header Public : bruger der ikke er logget ind (frontpage, login, sign-up)-->
+<header th:fragment="header-public" class="site-header">
+    <div class="service">
+        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
+    </div>
+    <nav class="nav public-nav">
+        <a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+        <div class="menu-actions">
+            <a class="active" href="frontpage.html">Carporte på mål</a>
+            <a class="button outline" href="login.html">Log ind</a>
+        </div>
+    </nav>
+</header>
+
+
+<!-- Header Customer: kunde der er logget ind (my-orders, order, order-carport, order-confirmation, qoute, payment, materials-list) -->
+<header th:fragment="header-customer" class="site-header private-header">
+    <div class="service">
+        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
+    </div>
+    <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+        <div class="menu-actions">
+            <a href="/my-orders">Mine ordrer</a>
+            <a href="/my-profile">Min profil</a>
+            <span>Hej <span th:text="${customerName}"></span></span>
+            <a class="button outline" href="/logout">Log ud</a>
+        </div>
+    </nav>
+</header>
+
+<!-- Header seller: sælger (seller, seller-order) -->
+
+
+<!-- Header Admin, admin (admin-orders) -->
+
+
+<!-- Footer -->
+
+<footer th:fragment="footer" class="footer"><div>
+    <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
+</div>
+    <span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+
+
+
+</body>
+</html>
