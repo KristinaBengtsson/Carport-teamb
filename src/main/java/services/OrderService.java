@@ -83,4 +83,19 @@ public class OrderService {
         return orderMapper.assignSeller(orderId, sellerId);
     }
 
+    // Henter sælgerens egne ordrer
+    public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
+        return orderMapper.getOrdersBySellerId(sellerId);
+    }
+
+    // Henter ordrer uden en tilknyttet sælger
+    public List<Order> getUnassignedOrders() throws DatabaseException {
+        return orderMapper.getUnassignedOrders();
+    }
+
+    // Henter alle ordrer
+    public List<Order> getAllOrders() throws DatabaseException {
+        return orderMapper.getAllOrders();
+    }
+
 }

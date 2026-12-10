@@ -12,12 +12,12 @@ public class Order {
     private Seller seller;
     private Carport carport;
     OrderStatus status;
-    private double totalPrice;
+    private Double totalPrice;
     LocalDateTime date;
     private double costPrice;
 
 
-    public Order(int orderId, LocalDateTime date, double totalPrice, OrderStatus status, Carport carport, Seller seller, Customer customer) {
+    public Order(int orderId, LocalDateTime date, Double totalPrice, OrderStatus status, Carport carport, Seller seller, Customer customer) {
         this.orderId = orderId;
         this.date = date;
         this.totalPrice = totalPrice;
@@ -65,11 +65,11 @@ public class Order {
         this.status = status;
     }
 
-    public double getTotalPrice() {
+    public Double getTotalPrice() {
         return totalPrice;
     }
 
-    public void setTotalPrice(double totalPrice) {
+    public void setTotalPrice(Double totalPrice) {
         this.totalPrice = totalPrice;
     }
 

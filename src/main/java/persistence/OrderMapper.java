@@ -9,6 +9,7 @@ import exceptions.DatabaseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -194,7 +195,7 @@ public class OrderMapper {
                     return new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            0,
+                            null,
                             OrderStatus.valueOf(rs.getString("status")),
                             null,
                             seller,
@@ -236,6 +237,141 @@ public class OrderMapper {
         } catch (SQLException e) {
             throw new DatabaseException("Kunne ikke tilknytte sælgeren til ordren", e.getMessage());
         }
+    }
+
+    // ---- US6: Sælgerens ordreoversigt ----
+
+    // Henter sælgerens egne ordrer
+    public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
+        return getOrders("o.seller_id = ?", sellerId);
+    }
+
+    // Henter ordrer, som endnu ikke har en sælger
+    public List<Order> getUnassignedOrders() throws DatabaseException {
+        return getOrders("o.seller_id IS NULL", null);
+    }
+
+    // Henter alle ordrer
+    public List<Order> getAllOrders() throws DatabaseException {
+        return getOrders("TRUE", null);
+    }
+
+    // Fælles metode, der henter ordrerne med kunde-, sælger- og carportoplysninger
+    private List<Order> getOrders(String filter, Integer sellerId) throws DatabaseException {
+
+        List<Order> orders = new ArrayList<>();
+
+        String sql = """
+        SELECT
+            o.order_id,
+            o.created_at,
+            o.status,
+            o.sales_price AS total_price,
+
+            customer.user_id AS customer_id,
+            customer.name AS customer_name,
+            customer.email AS customer_email,
+            customer.phone_number AS customer_phone,
+            customer.address AS customer_address,
+
+            seller.user_id AS seller_id,
+            seller.name AS seller_name,
+            seller.email AS seller_email,
+            seller.phone_number AS seller_phone,
+            seller.address AS seller_address,
+
+            c.carport_id,
+            c.length,
+            c.width,
+            c.height
+
+        FROM orders o
+
+        JOIN users customer
+            ON o.customer_id = customer.user_id
+
+        LEFT JOIN users seller
+            ON o.seller_id = seller.user_id
+
+        JOIN carport c
+            ON o.carport_id = c.carport_id
+
+        WHERE %s
+        ORDER BY o.created_at DESC
+        """.formatted(filter);
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            // Sætter sælgerens ID, hvis forespørgslen har brug for det
+            if (sellerId != null) {
+                ps.setInt(1, sellerId);
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    // Henter kundens oplysninger
+                    Customer customer = new Customer(
+                            rs.getInt("customer_id"),
+                            rs.getString("customer_name"),
+                            rs.getString("customer_email"),
+                            null,
+                            rs.getString("customer_phone"),
+                            rs.getString("customer_address")
+                    );
+
+                    Integer assignedSellerId = rs.getObject("seller_id", Integer.class);
+
+                    Seller seller = null;
+
+                    // Opretter kun et Seller-objekt, hvis ordren har en sælger
+                    if (assignedSellerId != null) {
+                        seller = new Seller(
+                                assignedSellerId,
+                                rs.getString("seller_name"),
+                                rs.getString("seller_email"),
+                                null,
+                                rs.getString("seller_phone"),
+                                rs.getString("seller_address")
+                        );
+                    }
+
+                    // Henter carportens oplysninger
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
+
+                    // Henter salgsprisen. Den kan være NULL.
+                    BigDecimal price = rs.getBigDecimal("total_price");
+                    Double totalPrice = price == null ? null : price.doubleValue();
+
+                    Order order = new Order(
+                            rs.getInt("order_id"),
+                            rs.getTimestamp("created_at").toLocalDateTime(),
+                            totalPrice,
+                            OrderStatus.valueOf(rs.getString("status")),
+                            carport,
+                            seller,
+                            customer
+                    );
+
+                    orders.add(order);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException(
+                    "Kunne ikke hente ordrerne",
+                    e.getMessage()
+            );
+        }
+
+        return orders;
     }
 
 
