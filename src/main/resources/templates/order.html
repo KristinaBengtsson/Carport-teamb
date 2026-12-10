@@ -25,7 +25,7 @@
         <aside class="notice blue"><h2>Vi har modtaget dine mål</h2>
             <p>Din ordre afventer en rådgiver. Du får besked på e-mail, så snart dit tilbud er klar.</p>
             <strong>Næste trin: Under behandling → Tilbud sendt</strong></aside>
-        <p class="muted">Har du ændringer? Kontakt os på 45 87 10 01.</p>
+        <p class="muted">Har du ændringer? Kontakt os på <span th:replace="~{thymeleaf-fragment :: phone}"></span>.</p>
         <a class="danger" href="my-orders.html">Annuller ordre</a>
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
