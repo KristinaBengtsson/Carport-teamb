@@ -2,11 +2,19 @@
 <html lang="da" xmlns:th="http://www.thymeleaf.org">
 <body>
 
+<!-- Kontakt info -->
+<span th:fragment="phone">87 01 10 45</span>
+<span th:fragment="mail">carport@johannesfog.dk</span>
+
+<!-- Gentagen tekst i alle headers -->
+<div th:fragment="service" class="service">
+    <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　<span th:replace="~{thymeleaf-fragment :: phone}"></span>　·　Find dit byggecenter</span>
+</div>
+
+
 <!-- Header Public : bruger der ikke er logget ind (frontpage, login, sign-up)-->
 <header th:fragment="header-public" class="site-header">
-    <div class="service">
-        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-    </div>
+    <div th:replace="~{thymeleaf-fragment :: service}"></div>
     <nav class="nav public-nav">
         <a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
         <div class="menu-actions">
@@ -19,31 +27,53 @@
 
 <!-- Header Customer: kunde der er logget ind (my-orders, order, order-carport, order-confirmation, qoute, payment, materials-list) -->
 <header th:fragment="header-customer" class="site-header private-header">
-    <div class="service">
-        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-    </div>
+    <div th:replace="~{thymeleaf-fragment :: service}"></div>
     <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
         <div class="menu-actions">
             <a href="/my-orders">Mine ordrer</a>
             <a href="/my-profile">Min profil</a>
-            <span>Hej <span th:text="${customerName}"></span></span>
+            <span>Hej <span th:text="${session.user.name}"></span></span>
             <a class="button outline" href="/logout">Log ud</a>
         </div>
     </nav>
 </header>
 
 <!-- Header seller: sælger (seller, seller-order) -->
+<header th:fragment="header-seller" class="site-header">
+    <div th:replace="~{thymeleaf-fragment :: service}"></div>
+    <nav class="nav">
+        <a class="logo" href="seller.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+        <div class="menu-actions">
+            <a class="active" href="seller.html">Ordreoversigt</a>
+            <a href="seller.html">Mine ordrer</a>
+            <span>Sælger · <span th:text="${session.user.name}"></span></span>
+            <a class="button outline" href="/logout">Log ud</a>
+        </div>
+    </nav>
+</header>
 
 
 <!-- Header Admin, admin (admin-orders) -->
-
+<header th:fragment="header-admin" class="site-header">
+    <<div th:replace="~{thymeleaf-fragment :: service}"></div>
+    <nav class="nav">
+        <a class="logo" href="admin-orders.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+        <div class="menu-actions">
+            <a href="admin-orders.html">Overblik</a>
+            <a class="active" href="admin-orders.html">Alle ordrer</a>
+            <a href="admin-material-prices.html">Materialepriser</a>
+            <span>Administrator</span>
+            <a class="button outline" href="/logout">Log ud</a>
+        </div>
+    </nav>
+</header>
 
 <!-- Footer -->
 
 <footer th:fragment="footer" class="footer"><div>
     <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
 </div>
-    <span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+    <span>Brug for hjælp? <span th:replace="~{thymeleaf-fragment :: phone}"></span>　·　<span th:replace="~{thymeleaf-fragment :: mail}"></span></span></footer>
 
 
 

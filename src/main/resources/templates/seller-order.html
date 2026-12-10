@@ -9,21 +9,7 @@
 </head>
 <body>
 <section class="page seller-page">
-    <header class="site-header">
-        <div class="service">
-            <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-        </div>
-        <nav class="nav">
-            <a class="logo" href="seller.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
-            <div class="menu-actions">
-                <a class="active" href="seller.html">Ordreoversigt</a>
-                <a href="seller.html">Mine ordrer</a>
-                <!-- Viser den indloggede sælgers navn -->
-                <span>Sælger · <span th:text="${sellerName}"></span></span>
-                <a class="button outline" href="/logout">Log ud</a>
-            </div>
-        </nav>
-    </header>
+    <header th:replace="~{thymeleaf-fragment :: header-seller}"></header>
     <main class="content seller-content">
         <a href="seller.html">← Ordreoversigt</a>
         <div class="title-row seller-order-title">
