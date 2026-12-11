@@ -38,8 +38,11 @@ public class OrderController {
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
         config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
 
-        // US6: Sælgerens ordreoversigt
+        //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
+
+        //US11: annullere ordre
+        config.routes.post("/my-orders/{id}/cancel", ctx -> cancelOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -50,20 +53,12 @@ public class OrderController {
     }
 
     private void addOrder(Context ctx) throws DatabaseException {
-        //Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        // henter bruger fra session, tjekker om bruger er  logget ind og om det er en kunde
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
 
-        //Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
+        // requireRole har allerede tjekket rollen, så sessionen indeholder en Customer.
+        Customer customer = ctx.sessionAttribute("user");
 
-        //Kontrollerer, at brugeren er en kunde
-        if (!(user instanceof Customer customer)) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
         try {
             //Henter målene fra formularen og laver dem om til tal
             int length = Integer.parseInt(ctx.formParam("length"));
@@ -95,20 +90,9 @@ public class OrderController {
     // ---- US4: se mine ordrer ----
     public void showMyOrders(Context ctx) throws DatabaseException {
 
-        //Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
 
-        //Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
-
-        //Kontrollerer, at brugeren er en kunde
-        if (!(user instanceof Customer customer)) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
+        Customer customer = ctx.sessionAttribute("user");
 
         //Henter kun ordrer, der tilhører den indloggede kunde
         List<Order> orders =
@@ -126,29 +110,14 @@ public class OrderController {
 
     public void showOrder(Context ctx) throws DatabaseException {
 
-        //Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
 
-        //Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
+        Customer customer = ctx.sessionAttribute("user");
 
-        //Kontrollerer, at brugeren er en kunde
-        if (!(user instanceof Customer customer)) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
 
-        int orderId;
-
-        //Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
-        try{  orderId = Integer.parseInt(ctx.pathParam("id"));
-        } catch (NumberFormatException e) {
-            ctx.status(404).result("Ordren blev ikke fundet.");
-            return;
-        }
+        // bruger hjælpemetoden til at parse order-id'et
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
 
         //Henter ordren, men kun hvis den tilhører den indloggede kunde
         Order order = orderService.getOrderByIdAndCustomerId(
@@ -170,30 +139,13 @@ public class OrderController {
 
     // ---- US7: tage ordre og se kundens oplysninger ----
     private void showSellerOrder (Context ctx) throws DatabaseException {
-        // Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        if (!AccessController.requireRole(ctx, UserType.SELLER)) return;
 
-        // Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
+        Seller seller = ctx.sessionAttribute("user");
 
-        // Kontrollerer, at brugeren er sælger eller admin (Admin extends Seller)
-        if (!(user instanceof Seller seller)) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
-
-        int orderId;
-
-        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
-        try {
-            orderId = Integer.parseInt(ctx.pathParam("id"));
-        } catch (NumberFormatException e) {
-            ctx.status(404).result("Ordren blev ikke fundet.");
-            return;
-        }
+        // bruger hjælpemetoden til at parse order-id'et
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
 
         // Henter ordren ud fra id'et - sælger og admin må se alle ordrer
         Order order = orderService.getOrderById(orderId);
@@ -212,37 +164,20 @@ public class OrderController {
 
     
     private void takeOrder(Context ctx) throws DatabaseException {
-        // Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        if (!AccessController.requireRole(ctx, UserType.SELLER)) return;
 
-        // Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
+        Seller seller = ctx.sessionAttribute("user");
 
-        // Kun sælgere må tage ordrer - admin tildeler sælgere på sin egen side
-        if (!(user instanceof Seller seller) || user.getUserType() != UserType.SELLER) {
-            ctx.status(403).result("Kun sælgere kan tage ordrer.");
-            return;
-        }
-
-        int orderId;
-
-        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
-        try {
-            orderId = Integer.parseInt(ctx.pathParam("id"));
-        } catch (NumberFormatException e) {
-            ctx.status(404).result("Ordren blev ikke fundet.");
-            return;
-        }
+        // bruger hjælpemetoden til at parse order-id'et
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
 
         try {
             // Sælgerens id kommer fra sessionen - aldrig fra formularen
             boolean taken = orderService.takeOrder(orderId, seller.getUserId());
             if (taken) {
-                // Succes: redirect, så et refresh ikke sender formularen igen
-                ctx.redirect("/seller-orders/" + orderId);
+                // Ordren er overtaget. Send sælgeren tilbage til oversigten.
+                ctx.redirect("/seller/orders");
                 return;
             }
             // Allerede taget af en anden sælger
@@ -261,20 +196,9 @@ public class OrderController {
 
     public void showAllOrders(Context ctx) throws DatabaseException {
 
-        // Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+       if (!AccessController.requireRole(ctx, UserType.SELLER)) return;
 
-        //Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
-
-        // Kun sælgere må se denne side
-        if (!(user instanceof Seller seller) || user.getUserType() != UserType.SELLER) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
+       Seller seller = ctx.sessionAttribute("user");
 
         // Henter sælgerens egne ordrer
         List<Order> myOrders =
@@ -290,6 +214,53 @@ public class OrderController {
         ctx.attribute("unassignedOrders", unassignedOrders);
 
         ctx.render("seller.html");
+    }
+
+
+
+
+    // Fælles ny hjælpemetode - som bruges i flere metoder
+    // Returnerer ordre-id'et fra URL'en, eller null hvis det ikke er et tal (og sætter så 404).
+    private Integer parseOrderId(Context ctx){
+        // Henter ordre-ID'et fra URL'en og forsøger at omdanne det til et tal
+        try {
+           return Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return null;
+        }
+    }
+
+    // ---- US11: annullere ordre ----
+    private void cancelOrder(Context ctx) throws DatabaseException {
+
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+
+        Customer customer = ctx.sessionAttribute("user");
+
+        // Henter ordre-ID'et fra URL'en
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        // Finder kun ordren, hvis den tilhører kunden
+        Order order = orderService.getOrderByIdAndCustomerId(
+                orderId, customer.getUserId()
+        );
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Forsøger at annullere ordren
+        boolean cancelled = orderService.cancelOrder(orderId, customer.getUserId());
+
+        if (!cancelled) {
+            ctx.status(400).result("Ordren kunne ikke annulleres.");
+            return;
+        }
+
+        ctx.redirect("/my-orders/" + orderId);
     }
 
 }

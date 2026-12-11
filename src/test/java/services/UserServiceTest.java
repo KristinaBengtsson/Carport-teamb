@@ -58,10 +58,13 @@ class UserServiceTest {
              Statement stmt = connection.createStatement()) {
             stmt.execute("TRUNCATE test.users RESTART IDENTITY CASCADE");
             stmt.execute("""
+                
                     INSERT INTO test.users (name, email, phone_number, address, password, role) VALUES
-                    ('julie test', 'julie@test.dk',  '12345678', 'firskovvej 18', 'julietest123', 'customer'),
-                    ('Admin Fog',  'admin@fog.dk',   '87654321', 'Firskovvej 20', 'admin1234',    'admin'),
-                    ('Seller Fog', 'seller@fog.dk', '11223344', 'Firskovvej 20', 'seller1234',  'seller')
+                    ('julie test', 'julie@test.dk',  '12345678', 'Firskovvej 18','$2a$10$xQxmwUgEWoaU7LK6T5imSe7YHkOQZcp2MWEpODi5aQVi3sfZcsMd.' , 'customer'),  
+                    ('admin fog',  'admin@fog.dk',   '87654321', 'Firskovvej 20', '$2a$10$N5zzoSYrbbp4SU5eGQ6ejeS7LU43RP47r5DVbymXWBYAqUcpqbVf6',    'admin'),
+                    ('seller fog', 'seller@fog.dk',  '11223344', 'Firskovvej 20', '$2a$10$SggiOKOHxo0tg.gyRtnJpOBAT69aMttLAhiS/y2tc2PulPclsLwn6',   'seller'),
+                    ('sellerB fog', 'sellerb@fog.dk', '55667788', 'Firskovvej 20', '$2a$10$vCOom31LnOLSjvAZBCd5vOTdeY6UiEkKcU3P1q.Y4j59GcJht7EYC', 'seller');
+                    
                     """);
         }
     }
@@ -80,7 +83,7 @@ class UserServiceTest {
         User user = userService.login("admin@fog.dk", "admin1234");
 
         assertEquals(UserType.ADMIN, user.getUserType());
-        assertEquals("Admin Fog", user.getName());
+        assertEquals("admin fog", user.getName());
     }
 
     @Test
@@ -88,7 +91,7 @@ class UserServiceTest {
         User user = userService.login("seller@fog.dk", "seller1234");
 
         assertEquals(UserType.SELLER, user.getUserType());
-        assertEquals("Seller Fog", user.getName());
+        assertEquals("seller fog", user.getName());
     }
 
 
@@ -109,6 +112,8 @@ class UserServiceTest {
                 () -> userService.validatePassword("kodekode"));
         assertEquals("Adgangskoden skal indeholde mindst ét bogstav og mindst et tal.", e.getMessage());
     }
+
+
 
 
 

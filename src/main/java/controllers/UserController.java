@@ -34,7 +34,6 @@ public void setRoutes(JavalinConfig config){
     // start sider for customer & admin efter login
     // Der findes en route i OrderController: ("/my-orders")
     // config.routes.get("/my-orders", ctx -> ctx.render("my-orders.html"));
-    config.routes.get("/admin-orders", ctx ->ctx.render("admin-orders.html"));
 
    }
 
@@ -78,7 +77,8 @@ public void setRoutes(JavalinConfig config){
     }
 
     public void logout(Context ctx){
-        ctx.sessionAttribute("user", null);
+        // Afslutter hele sessionen, så intet fra brugeren er tilbage (også session-id'et)
+        ctx.req().getSession().invalidate();
         ctx.redirect("/frontpage.html");
     }
 

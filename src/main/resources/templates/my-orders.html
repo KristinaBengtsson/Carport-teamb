@@ -71,7 +71,7 @@
             </div>
 
             <!-- Tidslinje over ordrens status -->
-            <ol class="order-timeline" aria-label="Ordrestatus">
+            <ol class="order-timeline" aria-label="Ordrestatus" th:if="${order.status.name() != 'CANCELLED'}">
 
                 <!-- TRIN 1: Bestilling modtaget -->
                 <!-- Dette trin er gennemført (complete), når ordren er nået videre
@@ -219,6 +219,14 @@
                 </li>
 
             </ol>
+
+            <!-- Vises i stedet for tidslinjen, når ordren er annulleret -->
+            <aside class="notice blue"
+                   th:if="${order.status.name() == 'CANCELLED'}">
+                <p>
+                    Der bliver ikke arbejdet videre på denne ordre.
+                </p>
+            </aside>
 
             <!-- Link til den enkelte ordre -->
             <a class="button primary"
