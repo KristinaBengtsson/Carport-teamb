@@ -165,8 +165,8 @@ td:first-child { color: var(--blue); }
 .order-overview { padding: 28px; background: white; }
 .order-overview__header {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
-    padding-bottom: 24px; border-bottom: 1px solid #d4dee7;
-}
+    padding-bottom: 24px; border-bottom: 1px solid #d4dee7; }
+.order-overview > .button { margin-top: 16px; }
 .order-overview__header > div { display: flex; flex-direction: column; gap: 8px; }
 .order-overview__header > div > strong { color: var(--blue); font-size: 20px; }
 .order-overview__header > div > span { color: var(--muted); font-size: 13px; }

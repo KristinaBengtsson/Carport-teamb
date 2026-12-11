@@ -4,27 +4,71 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Bestil en carport på mål, følg dit tilbud og hent din stykliste hos Fog.">
-    <title>Ordre #1041 · Fog</title>
+    <title th:text="'Ordre #' + ${order.orderId} + ' · Fog'">Ordre · Fog</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <section class="page private-page">
     <header th:replace="~{thymeleaf-fragment :: header-customer}"></header>
-    <main class="content order-detail"><a href="my-orders.html">← Mine ordrer</a><div class="title-row">
-        <h1>Ordre #1041</h1>
-        <span class="status">Ny</span>
-    </div>
-        <p class="muted">Bestilt 28. november 2026　·　Carport på mål</p>
+    <main class="content order-detail">
+        <a th:href="@{/my-orders}">← Mine ordrer</a>
+        <div class="title-row">
+            <h1>
+                Ordre #<span th:text="${order.orderId}">1041</span>
+            </h1>
+
+            <span class="status"
+                  th:text="${order.status.name() == 'NEW' ? 'Ny' :
+                            order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                            order.status.name() == 'PENDING' ? 'Tilbud sendt' :
+                            order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                            order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                            order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                            order.status.name()}">Ny
+            </span>
+        </div>
+
+        <p class="muted">
+            Bestilt
+            <span th:text="${#temporals.format(order.date, 'dd. MMMM yyyy')}">
+                28. november 2026
+            </span>
+            · Carport på mål
+        </p>
+
         <div class="product">
-            <img src="/img/carport-hero.jpg" alt="Carport ved et dansk hus"><div>
-            <h2>Din carport på mål</h2>
-            <p>Bredde　600 cm<br>Længde　780 cm<br>Højde　 240 cm</p>
-            <small>Illustrationen er vejledende.</small>
+            <img src="/img/carport-hero.jpg" alt="Carport ved et dansk hus">
+            <div>
+                <h2>Din carport på mål</h2>
+                <p>
+                    Bredde
+                    <span th:text="${order.carport.width}">600</span> cm
+                    <br>
+
+                    Længde
+                    <span th:text="${order.carport.length}">780</span> cm
+                    <br>
+
+                    Højde
+                    <span th:text="${order.carport.height}">240</span> cm
+                </p>
+                <small>Illustrationen er vejledende.</small>
+            </div>
         </div>
-        </div>
-        <aside class="notice blue"><h2>Vi har modtaget dine mål</h2>
+
+        <!-- Vises, når kunden har annulleret ordren -->
+        <aside class="notice blue" th:if="${order.status.name() == 'CANCELLED'}">
+            <h2>Din ordre er annulleret</h2>
+            <p>Du har annulleret denne ordre. Den bliver derfor ikke behandlet videre.</p>
+        </aside>
+
+        <!-- Vises, når ordren stadig er ny -->
+        <aside class="notice blue" th:if="${order.status.name() == 'NEW'}">
+            <h2>Vi har modtaget dine mål</h2>
             <p>Din ordre afventer en rådgiver. Du får besked på e-mail, så snart dit tilbud er klar.</p>
-            <strong>Næste trin: Under behandling → Tilbud sendt</strong></aside>
+            <strong>Næste trin: Under behandling → Tilbud sendt</strong>
+        </aside>
+
         <p class="muted">Har du ændringer? Kontakt os på <span th:replace="~{thymeleaf-fragment :: phone}"></span>.</p>
         <form th:if="${!order.isPaid and order.status.name() != 'CANCELLED'
               and order.status.name() != 'COMPLETED'}"

@@ -231,8 +231,6 @@ public class OrderController {
         }
     }
 
-
-
     // ---- US11: annullere ordre ----
     private void cancelOrder(Context ctx) throws DatabaseException {
 
