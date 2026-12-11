@@ -17,7 +17,7 @@
             <a class="logo" href="seller.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
             <div class="menu-actions">
                 <a class="active" href="/seller/orders">Ordreoversigt</a>
-                <a href="seller.html">Mine ordrer</a>
+                <a href="seller.html">Mine kunder</a>
                 <span> Sælger · <span th:text="${sellerName}">Mette</span></span>
                 <a class="button outline" href="/logout">Log ud</a>
             </div>
@@ -41,7 +41,7 @@
             <!-- Antal ordrer, der er tilknyttet den aktuelle sælger -->
             <article>
                 <strong th:text="${#lists.size(myOrders)}">0</strong>
-                <span>Mine ordrer</span>
+                <span>Mine kunders ordre</span>
             </article>
 
         </div>
@@ -76,7 +76,15 @@
                     </td>
 
                     <td>
-                        <span class="status" th:text="${order.status}">NEW</span>
+                        <span class="status"
+                              th:text="${order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                              order.status.name() == 'NEW' ? 'Ny' :
+                              order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                              order.status.name() == 'PENDING' ? 'Afventer tilbud' :
+                              order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                              order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                              order.status.name()}">Ordrestatus
+                        </span>
                     </td>
 
                     <td>
@@ -93,9 +101,10 @@
                     <td>Ikke tildelt</td>
 
                     <td>
-                        <form th:action="@{/seller-orders/{id}/takeOrder(id=${order.orderId})}"
+                        <form th:if="${order.status.name() == 'NEW'}"
+                              th:action="@{/seller-orders/{id}/takeOrder(id=${order.orderId})}"
                               method="post">
-                            <button type="submit">Overtag →</button>
+                            <button type="submit">Overtag</button>
                         </form>
                     </td>
 
@@ -107,7 +116,7 @@
                 </tbody>
             </table>
         </div>
-        <h2>Mine ordrer</h2>
+        <h2>Mine kunders ordre</h2>
         <div class="table-scroll seller-table">
             <table>
                 <thead><tr>
@@ -138,7 +147,15 @@
                     </td>
 
                     <td>
-                        <span class="status" th:text="${order.status}">PROCESSING</span>
+                        <span class="status"
+                              th:text="${order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                              order.status.name() == 'NEW' ? 'Ny' :
+                              order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                              order.status.name() == 'PENDING' ? 'Afventer tilbud' :
+                              order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                              order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                              order.status.name()}">Ordrestatus
+                        </span>
                     </td>
 
                     <td>
