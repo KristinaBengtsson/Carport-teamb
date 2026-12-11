@@ -98,4 +98,32 @@ public class OrderService {
         return orderMapper.getAllOrders();
     }
 
+    // US11: Annullerer en ordre, hvis den må annulleres
+    public boolean cancelOrder(int orderId, int customerId) throws DatabaseException {
+
+        // Henter kun ordren, hvis den tilhører kunden
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+
+        // Ordren findes ikke eller tilhører ikke kunden
+        if (order == null) {
+            return false;
+        }
+
+        // Betalte ordrer må ikke annulleres
+        if (order.getIsPaid()) {
+            return false;
+        }
+
+        // Kun disse ordrestatusser må annulleres
+        if (order.getStatus() != OrderStatus.NEW &&
+                order.getStatus() != OrderStatus.PROCESSING &&
+                order.getStatus() != OrderStatus.PENDING &&
+                order.getStatus() != OrderStatus.ACCEPTED) {
+            return false;
+        }
+
+        // Ændrer ordrestatus til annulleret i databasen
+        return orderMapper.cancelOrder(orderId, customerId);
+    }
+
 }

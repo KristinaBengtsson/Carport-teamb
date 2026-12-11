@@ -38,8 +38,11 @@ public class OrderController {
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
         config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
 
-        // US6: Sælgerens ordreoversigt
+        //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
+
+        //US11: annullere ordre
+        config.routes.post("/my-orders/{id}/cancel", ctx -> cancelOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -50,7 +53,7 @@ public class OrderController {
     }
 
     private void addOrder(Context ctx) throws DatabaseException {
-        // henter bruger fra session, tjekker om bruger er  logget ind og om det er en kunde  
+        // henter bruger fra session, tjekker om bruger er  logget ind og om det er en kunde
         if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
 
         // requireRole har allerede tjekket rollen, så sessionen indeholder en Customer.
@@ -173,8 +176,8 @@ public class OrderController {
             // Sælgerens id kommer fra sessionen - aldrig fra formularen
             boolean taken = orderService.takeOrder(orderId, seller.getUserId());
             if (taken) {
-                // Succes: redirect, så et refresh ikke sender formularen igen
-                ctx.redirect("/seller-orders/" + orderId);
+                // Ordren er overtaget. Send sælgeren tilbage til oversigten.
+                ctx.redirect("/seller/orders");
                 return;
             }
             // Allerede taget af en anden sælger
@@ -228,6 +231,36 @@ public class OrderController {
         }
     }
 
+    // ---- US11: annullere ordre ----
+    private void cancelOrder(Context ctx) throws DatabaseException {
 
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+
+        Customer customer = ctx.sessionAttribute("user");
+
+        // Henter ordre-ID'et fra URL'en
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        // Finder kun ordren, hvis den tilhører kunden
+        Order order = orderService.getOrderByIdAndCustomerId(
+                orderId, customer.getUserId()
+        );
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Forsøger at annullere ordren
+        boolean cancelled = orderService.cancelOrder(orderId, customer.getUserId());
+
+        if (!cancelled) {
+            ctx.status(400).result("Ordren kunne ikke annulleres.");
+            return;
+        }
+
+        ctx.redirect("/my-orders/" + orderId);
+    }
 
 }
