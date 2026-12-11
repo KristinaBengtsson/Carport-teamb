@@ -70,15 +70,42 @@
         </aside>
 
         <p class="muted">Har du ændringer? Kontakt os på <span th:replace="~{thymeleaf-fragment :: phone}"></span>.</p>
-        <form th:if="${!order.isPaid and order.status.name() != 'CANCELLED'
-              and order.status.name() != 'COMPLETED'}"
-              th:action="@{/my-orders/{id}/cancel(id=${order.orderId})}"
-              method="post"
-              onsubmit="return confirm('Er du sikker på, at du vil annullere denne ordre?');">
 
-            <button type="submit" class="cancel-button">
+        <!-- Annullering er kun mulig, hvis ordren ikke er betalt eller afsluttet -->
+        <div th:if="${!order.isPaid and order.status.name() != 'CANCELLED'
+             and order.status.name() != 'COMPLETED'}">
+
+            <!-- Knap til at åbne pop op-vinduet -->
+            <button type="button" class="cancel-button" onclick="openCancelModal()">
                 Annuller ordre
             </button>
+
+            <!-- Pop op-vindue -->
+            <div id="cancelModal" class="modal">
+                <div class="modal-content">
+                    <h2>Annuller ordre?</h2>
+
+                    <p>Er du sikker på, at du vil annullere denne ordre? Handlingen kan ikke fortrydes.</p>
+
+                    <div class="modal-actions">
+
+                        <!-- Lukker vinduet uden at annullere -->
+                        <button type="button" class="outline" onclick="closeCancelModal()">
+                            Nej, behold ordre
+                        </button>
+
+                        <!-- Sender annulleringen til controlleren -->
+                        <form th:action="@{/my-orders/{id}/cancel(id=${order.orderId})}"
+                              method="post">
+                            <button type="submit" class="cancel-confirm-button">
+                                Ja, annuller ordre
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
 
         </form>
     </main>
@@ -87,3 +114,14 @@
 
 </body>
 </html>
+<script>
+    // Åbner pop op-vinduet
+    function openCancelModal() {
+        document.getElementById("cancelModal").style.display = "flex";
+    }
+
+    // Lukker pop op-vinduet
+    function closeCancelModal() {
+        document.getElementById("cancelModal").style.display = "none";
+    }
+</script>

@@ -314,4 +314,38 @@ td:first-child { color: var(--blue); }
     text-decoration: underline;
 }
 
+/* Baggrund bag pop op-vinduet */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Selve pop op-vinduet */
+.modal-content {
+    background: white;
+    padding: 30px;
+    max-width: 450px;
+    width: 100%;
+}
+
+/* Knapperne i vinduet */
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.cancel-confirm-button {
+    background: #8e352d;
+    color: white;
+    border: 1px solid #8e352d;
+}
 
