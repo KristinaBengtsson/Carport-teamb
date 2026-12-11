@@ -76,7 +76,15 @@
                     </td>
 
                     <td>
-                        <span class="status" th:text="${order.status}">NEW</span>
+                        <span class="status"
+                              th:text="${order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                              order.status.name() == 'NEW' ? 'Ny' :
+                              order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                              order.status.name() == 'PENDING' ? 'Afventer tilbud' :
+                              order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                              order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                              order.status.name()}">Ordrestatus
+                        </span>
                     </td>
 
                     <td>
@@ -138,7 +146,15 @@
                     </td>
 
                     <td>
-                        <span class="status" th:text="${order.status}">PROCESSING</span>
+                        <span class="status"
+                              th:text="${order.status.name() == 'CANCELLED' ? 'Annulleret' :
+                              order.status.name() == 'NEW' ? 'Ny' :
+                              order.status.name() == 'PROCESSING' ? 'Under behandling' :
+                              order.status.name() == 'PENDING' ? 'Afventer tilbud' :
+                              order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
+                              order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                              order.status.name()}">Ordrestatus
+                        </span>
                     </td>
 
                     <td>

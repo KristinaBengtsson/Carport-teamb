@@ -118,7 +118,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Find ordren ud fra både ordre-ID og kunde-ID
         String sql = """
-            SELECT order_id, created_at, status, isPaid
+            SELECT order_id, created_at, status, is_paid
             FROM orders
             WHERE order_id = ?
             AND customer_id = ?
