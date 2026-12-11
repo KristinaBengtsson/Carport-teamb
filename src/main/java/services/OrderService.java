@@ -16,12 +16,12 @@ import java.util.List;
 public class OrderService {
 
     // Midlertidige grænser (cm) - endelige værdier skal aftales og indsættes her
-    private static final int MIN_WIDTH = 200;
+    private static final int MIN_WIDTH = 240;
     private static final int MAX_WIDTH = 600;
-    private static final int MIN_HEIGHT = 250;
-    private static final int MAX_HEIGHT = 450;
-    private static final int MIN_LENGTH = 250;
-    private static final int MAX_LENGTH = 600;
+    private static final int MIN_HEIGHT = 200;
+    private static final int MAX_HEIGHT = 250;
+    private static final int MIN_LENGTH = 240;
+    private static final int MAX_LENGTH = 780;
 
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
