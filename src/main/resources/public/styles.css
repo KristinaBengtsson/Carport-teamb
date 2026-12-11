@@ -301,4 +301,17 @@ td:first-child { color: var(--blue); }
     border-left: 4px solid #b00020;
 }
 
+.cancel-button {
+    background: transparent;
+    color: #8e352d;
+    border: none;
+    padding: 8px 0;
+    font-family: "Inter:Medium", Arial, sans-serif;
+    font-size: 13px;
+}
+
+.cancel-button:hover {
+    text-decoration: underline;
+}
+
 
