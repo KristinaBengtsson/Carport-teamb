@@ -84,3 +84,55 @@ CREATE TABLE parts_list_line (
     unit               VARCHAR(10) NOT NULL,
     description        VARCHAR(200)
 );
+
+
+
+
+
+-- Testdata: én bruger af hver rolle (til at logge ind under udvikling)
+-- ---------------------------------------------------------------------
+INSERT INTO users (name, email, phone_number, address, password, role) VALUES
+   ('julie test', 'julie@test.dk',  '12345678', 'Firskovvej 18', '$2a$10$xQxmwUgEWoaU7LK6T5imSe7YHkOQZcp2MWEpODi5aQVi3sfZcsMd.', 'customer'),
+   ('admin fog',  'admin@fog.dk',   '87654321', 'Firskovvej 20', '$2a$10$N5zzoSYrbbp4SU5eGQ6ejeS7LU43RP47r5DVbymXWBYAqUcpqbVf6',    'admin'),
+   ('seller fog', 'seller@fog.dk',  '11223344', 'Firskovvej 20', '$2a$10$SggiOKOHxo0tg.gyRtnJpOBAT69aMttLAhiS/y2tc2PulPclsLwn6',   'seller'),
+   ('sellerB fog', 'sellerb@fog.dk', '55667788', 'Firskovvej 20', '$2a$10$vCOom31LnOLSjvAZBCd5vOTdeY6UiEkKcU3P1q.Y4j59GcJht7EYC', 'seller');
+
+
+-- Test data for Materials
+INSERT INTO material (type, description, price, length, width, height)
+SELECT *
+FROM (VALUES
+          -- Stolper (posts) – 97x97 mm fuldkantet fyr, trykimp. NTR/A
+          ('post',         'Stolpe, 97 × 97 mm trykimp.',               137.85, 300,  97,  97),
+          ('post',         'Stolpe, 97 × 97 mm trykimp.',               165.41, 360,  97,  97),
+
+          -- Remme (beams) – 47x200 spærtræ C24, høvlet til 45x195
+          ('beam',         'Rem, 45 × 195 mm spærtræ C24 høvlet',       179.82, 360,  45, 195),
+          ('beam',         'Rem, 45 × 195 mm spærtræ C24 høvlet',       254.15, 480,  45, 195),
+          ('beam',         'Rem, 45 × 195 mm spærtræ C24 høvlet',       479.70, 600,  45, 195),
+          ('beam',         'Rem, 45 × 195 mm spærtræ C24 høvlet',       575.64, 720,  45, 195),
+
+          -- Spær (rafters) – same product as remme
+          ('rafter',       'Spær, 45 × 195 mm spærtræ C24 høvlet',      179.82, 360,  45, 195),
+          ('rafter',       'Spær, 45 × 195 mm spærtræ C24 høvlet',      254.15, 480,  45, 195),
+          ('rafter',       'Spær, 45 × 195 mm spærtræ C24 høvlet',      479.70, 600,  45, 195),
+
+          -- Sternbrædder (fascia boards) – VTA trykimp. NTR/AB
+          ('fascia_board', 'Understernbrædt, 25 × 200 mm trykimp.',     176.22, 360,  25, 200),
+          ('fascia_board', 'Understernbrædt, 25 × 200 mm trykimp.',     264.33, 540,  25, 200),
+          ('fascia_board', 'Oversternbrædt, 25 × 125 mm trykimp.',      125.82, 360,  25, 125),
+          ('fascia_board', 'Oversternbrædt, 25 × 125 mm trykimp.',      188.73, 540,  25, 125),
+
+          -- Tagplader (roof panels) – Plastmo Ecolite trapez 70/16 klar, 109 cm bred
+          ('roof_panel',   'Tagplade, trapez 70/16 klar',               239.00, 240, NULL, NULL),
+          ('roof_panel',   'Tagplade, trapez 70/16 klar',               289.00, 300, NULL, NULL),
+          ('roof_panel',   'Tagplade, trapez 70/16 klar',               349.00, 360, NULL, NULL),
+          ('roof_panel',   'Tagplade, trapez 70/16 klar',               399.00, 420, NULL, NULL),
+          ('roof_panel',   'Tagplade, trapez 70/16 klar',               449.00, 480, NULL, NULL)
+     ) AS v (type, description, price, length, width, height)
+WHERE NOT EXISTS (SELECT 1 FROM material);
+
+-- Check the result:
+SELECT material_id, type, description, length, price
+FROM material
+ORDER BY type, length;
