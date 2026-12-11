@@ -116,12 +116,14 @@ public class OrderMapper {
     //Henter én bestemt ordre, som skal tilhøre den angivne kunde
     public Order getOrderByIdAndCustomerId(int orderId, int customerId) throws DatabaseException {
 
-        //SQL-forespørgsel: Find ordren ud fra både ordre-ID og kunde-ID
+        //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT order_id, created_at, status
-            FROM orders
-            WHERE order_id = ?
-            AND customer_id = ?
+            SELECT o.order_id, o.created_at, o.status, o.is_paid,
+            c.carport_id, c.length, c.width, c.height
+            FROM orders o
+            JOIN carport c ON o.carport_id = c.carport_id
+            WHERE o.order_id = ?
+            AND o.customer_id = ?
             """;
 
         try (Connection connection = connectionPool.getConnection();
@@ -132,11 +134,29 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return new Order(
+
+                    // Opretter carporten med målene fra databasen
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
+
+                    // Opretter ordren med dens oplysninger og carport
+                    Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            OrderStatus.valueOf(rs.getString("status"))
+                            null,
+                            OrderStatus.valueOf(rs.getString("status")),
+                            carport,
+                            null,
+                            null
                     );
+
+                    // Henter betalingsstatus fra databasen
+                    order.setIsPaid(rs.getBoolean("is_paid"));
+                    return order;
                 }
             }
         }catch (SQLException e){
@@ -374,7 +394,34 @@ public class OrderMapper {
         return orders;
     }
 
+    // ---- US11: Annullerer en ordre i databasen ----
+    public boolean cancelOrder(int orderId, int customerId) throws DatabaseException {
 
+        String sql = """
+        UPDATE orders
+        SET status = 'CANCELLED'
+        WHERE order_id = ?
+        AND customer_id = ?
+        AND is_paid = FALSE
+        AND status IN ('NEW', 'PROCESSING', 'PENDING', 'ACCEPTED')
+        """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+
+            // 1 betyder, at ordren blev annulleret
+            // 0 betyder, at ordren ikke kunne annulleres
+            int rowsAffected = ps.executeUpdate();
+
+            return rowsAffected == 1;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke annullere ordren", e.getMessage());
+        }
+    }
 
 
 
