@@ -176,8 +176,8 @@ public class OrderController {
             // Sælgerens id kommer fra sessionen - aldrig fra formularen
             boolean taken = orderService.takeOrder(orderId, seller.getUserId());
             if (taken) {
-                // Succes: redirect, så et refresh ikke sender formularen igen
-                ctx.redirect("/seller-orders/" + orderId);
+                // Ordren er overtaget. Send sælgeren tilbage til oversigten.
+                ctx.redirect("/seller/orders");
                 return;
             }
             // Allerede taget af en anden sælger
