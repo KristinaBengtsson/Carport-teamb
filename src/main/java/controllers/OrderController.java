@@ -239,14 +239,8 @@ public class OrderController {
         Customer customer = ctx.sessionAttribute("user");
 
         // Henter ordre-ID'et fra URL'en
-        int orderId;
-
-        try {
-            orderId = Integer.parseInt(ctx.pathParam("id"));
-        } catch (NumberFormatException e) {
-            ctx.status(404).result("Ordren blev ikke fundet.");
-            return;
-        }
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
 
         // Finder kun ordren, hvis den tilhører kunden
         Order order = orderService.getOrderByIdAndCustomerId(
