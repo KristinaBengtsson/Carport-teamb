@@ -9,18 +9,7 @@
 </head>
 <body>
 <section class="page public-page">
-    <header class="site-header">
-        <div class="service">
-            <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-        </div>
-        <nav class="nav public-nav">
-            <a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
-            <div class="menu-actions">
-                <a class="active" href="frontpage.html">Carporte på mål</a>
-                <a class="button outline" href="login.html">Log ind</a>
-            </div>
-        </nav>
-    </header>
+    <header th:replace="~{thymeleaf-fragment :: header-public}"></header>
     <main class="content account-content">
         <p class="crumb">CARPORTE　/　LOG IND</p>
         <div class="account-grid">
@@ -42,10 +31,7 @@
             </form>
         </div>
     </main>
-    <footer class="footer"><div>
-        <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
-    </div>
-        <span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+    <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>
 
 </body>
