@@ -425,7 +425,7 @@ public class OrderMapper {
 
     // --- US 9 : Send Tilbud ---
     public boolean sendOffer(double salesPrice, String sellerNote, int orderId, int sellerId) throws DatabaseException {
-
+        //Sender tilbuddet: gemmer salgpris og note samt sætter status til PENDING. Men kun hvis orderen er PROCESSING og tilhører sælgeren.
         String sql = """
                 UPDATE orders
                 SET status = 'PENDING', sales_price = ?, seller_note = ?
