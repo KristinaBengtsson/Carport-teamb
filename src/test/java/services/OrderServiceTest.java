@@ -12,63 +12,63 @@ class OrderServiceTest {
     //Tests ad bredde
     @Test
     void widthBelowMinIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(300,199,300));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(400,239,225));
     }
 
     @Test
     void widthAtAllowedLowpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(300,200,300));
+        assertDoesNotThrow(()-> orderService.sizeValidation(400,240,225));
     }
 
     @Test
     void widthAtAllowedHighpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(300,600,300));
+        assertDoesNotThrow(()-> orderService.sizeValidation(400,600,225));
     }
 
     @Test
     void widthAboveMaxIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(300,601,300));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(400,601,225));
     }
 
     //Tests af højde
     @Test
     void heightBelowMinIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(300,400,249));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(400,400,199));
     }
 
     @Test
     void heightAtAllowedLowpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(300,400,250));
+        assertDoesNotThrow(()-> orderService.sizeValidation(400,400,200));
     }
 
     @Test
     void heightAtAllowedHighpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(300,400,450));
+        assertDoesNotThrow(()-> orderService.sizeValidation(400,400,250));
     }
 
     @Test
     void heightAboveMaxIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(300,400,451));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(400,400,251));
     }
 
     //Tests af længde
     @Test
     void lengthBelowMinIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(249,400,300));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(239,400,225));
     }
 
     @Test
     void lengthAtAllowedLowpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(250,400,300));
+        assertDoesNotThrow(()-> orderService.sizeValidation(240,400,225));
     }
 
     @Test
     void lengthAtAllowedHighpointIsApproved(){
-        assertDoesNotThrow(()-> orderService.sizeValidation(600,400,300));
+        assertDoesNotThrow(()-> orderService.sizeValidation(780,400,225));
     }
 
     @Test
     void lengthAboveMaxIsRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(601,400,300));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(781,400,225));
     }
 }
