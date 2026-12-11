@@ -234,20 +234,9 @@ public class OrderController {
     // ---- US11: annullere ordre ----
     private void cancelOrder(Context ctx) throws DatabaseException {
 
-        // Henter brugeren fra sessionen
-        User user = ctx.sessionAttribute("user");
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
 
-        // Kontrollér om brugeren er logget ind
-        if (user == null) {
-            ctx.redirect("/login.html");
-            return;
-        }
-
-        // Kun kunder må annullere ordrer
-        if (!(user instanceof Customer customer)) {
-            ctx.status(403).result("Du har ikke adgang.");
-            return;
-        }
+        Customer customer = ctx.sessionAttribute("user");
 
         // Henter ordre-ID'et fra URL'en
         int orderId;
