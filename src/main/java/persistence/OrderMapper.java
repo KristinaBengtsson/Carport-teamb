@@ -118,7 +118,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Find ordren ud fra både ordre-ID og kunde-ID
         String sql = """
-            SELECT order_id, created_at, status
+            SELECT order_id, created_at, status, isPaid
             FROM orders
             WHERE order_id = ?
             AND customer_id = ?
@@ -132,11 +132,15 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return new Order(
+                    // Opretter ordren med dens oplysninger
+                    Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
                             OrderStatus.valueOf(rs.getString("status"))
                     );
+                    // Henter betalingsstatus fra databasen
+                    order.setIsPaid(rs.getBoolean("is_paid"));
+                    return order;
                 }
             }
         }catch (SQLException e){
@@ -374,7 +378,34 @@ public class OrderMapper {
         return orders;
     }
 
+    // ---- US11: Annullerer en ordre i databasen ----
+    public boolean cancelOrder(int orderId, int customerId) throws DatabaseException {
 
+        String sql = """
+        UPDATE orders
+        SET status = 'CANCELLED'
+        WHERE order_id = ?
+        AND customer_id = ?
+        AND is_paid = FALSE
+        AND status IN ('NEW', 'PROCESSING', 'PENDING', 'ACCEPTED')
+        """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+
+            // 1 betyder, at ordren blev annulleret
+            // 0 betyder, at ordren ikke kunne annulleres
+            int rowsAffected = ps.executeUpdate();
+
+            return rowsAffected == 1;
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke annullere ordren", e.getMessage());
+        }
+    }
 
 
 

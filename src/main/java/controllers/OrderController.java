@@ -38,8 +38,11 @@ public class OrderController {
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
         config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
 
-        // US6: Sælgerens ordreoversigt
+        //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
+
+        //US11: annullere ordre
+        config.routes.post("/my-orders/{id}/cancel", ctx -> cancelOrder(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -290,6 +293,55 @@ public class OrderController {
         ctx.attribute("unassignedOrders", unassignedOrders);
 
         ctx.render("seller.html");
+    }
+
+    // ---- US11: annullere ordre ----
+    private void cancelOrder(Context ctx) throws DatabaseException {
+
+        // Henter brugeren fra sessionen
+        User user = ctx.sessionAttribute("user");
+
+        // Kontrollér om brugeren er logget ind
+        if (user == null) {
+            ctx.redirect("/login.html");
+            return;
+        }
+
+        // Kun kunder må annullere ordrer
+        if (!(user instanceof Customer customer)) {
+            ctx.status(403).result("Du har ikke adgang.");
+            return;
+        }
+
+        // Henter ordre-ID'et fra URL'en
+        int orderId;
+
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Finder kun ordren, hvis den tilhører kunden
+        Order order = orderService.getOrderByIdAndCustomerId(
+                orderId, customer.getUserId()
+        );
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Forsøger at annullere ordren
+        boolean cancelled = orderService.cancelOrder(orderId, customer.getUserId());
+
+        if (!cancelled) {
+            ctx.status(400).result("Ordren kunne ikke annulleres.");
+            return;
+        }
+
+        ctx.redirect("/my-orders/" + orderId);
     }
 
 }
