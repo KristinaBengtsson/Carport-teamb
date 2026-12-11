@@ -15,6 +15,7 @@ public class Order {
     private Double totalPrice;
     LocalDateTime date;
     private double costPrice;
+    private boolean isPaid;
 
 
     public Order(int orderId, LocalDateTime date, Double totalPrice, OrderStatus status, Carport carport, Seller seller, Customer customer) {
@@ -92,4 +93,12 @@ public class Order {
     public double getCostPrice() { return costPrice; }
 
     public void setCostPrice(double costPrice) { this.costPrice = costPrice; }
+
+    public boolean getIsPaid() {
+        return isPaid;
+    }
+
+    public void setIsPaid(boolean isPaid) {
+        this.isPaid = isPaid;
+    }
 }
