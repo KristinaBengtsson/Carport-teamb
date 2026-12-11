@@ -424,8 +424,29 @@ public class OrderMapper {
     }
 
     // --- US 9 : Send Tilbud ---
+    public boolean sendOffer(double salesPrice, String sellerNote, int orderId, int sellerId) throws DatabaseException {
 
+        String sql = """
+                UPDATE orders
+                SET status = 'PENDING', sales_price = ?, seller_note = ?
+                WHERE order_id = ?
+                AND seller_id = ?
+                AND status = 'PROCESSING'
+                """;
 
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setDouble(1, salesPrice);
+            ps.setString(2, sellerNote);
+            ps.setInt(3, orderId);
+            ps.setInt(4, sellerId);
 
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke sende et tilbud", e.getMessage());
+        }
+
+    }
 
 }
