@@ -7,6 +7,8 @@ import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
 import persistence.UserMapper;
 
+
+
 public class UserService {
 
     private ConnectionPool connectionPool;
@@ -28,8 +30,12 @@ public class UserService {
 
         validateName(name);
         validateEmail(email);
+        // validerer password inden encryption
         validatePassword(password);
         validatePhoneNumber(phoneNumber);
+        // opdatere password med encryption så vi kan kaste det ned i databasen istedet
+        password = PasswordUtil.hashPassword(password);
+
 
         if (userMapper.userExists(email)){
             throw new IllegalUserDataException("Bruger med denne email findes allerede.");
@@ -46,7 +52,9 @@ public class UserService {
         email = email.trim().toLowerCase();
 
         User user = userMapper.getUserByMail(email);
-        if (user == null || !user.getPassword().equals(password)) {
+        String dbPassword = user.getPassword();
+
+        if (user == null || !PasswordUtil.checkPassword(password, dbPassword)) {
             throw new IllegalUserDataException("Forkert e-mail eller adgangskode.");
         }
         return user;

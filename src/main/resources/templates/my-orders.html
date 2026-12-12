@@ -9,12 +9,7 @@
 </head>
 <body>
 <section class="page private-page">
-    <header class="site-header private-header"><div class="service">
-        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-    </div>
-        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><div class="menu-actions">
-            <a href="/my-orders">Mine ordrer</a><a href="/my-profile">Min profil</a><span>Hej <span th:text="${customerName}"></span></span><a class="button outline" href="/logout">Log ud</a>
-        </div></nav></header>
+    <header th:replace="~{thymeleaf-fragment :: header-customer}"></header>
     <main class="content">
         <p class="crumb">MIN KONTO　/　MINE ORDRER</p>
         <div class="title-row">
@@ -76,7 +71,7 @@
             </div>
 
             <!-- Tidslinje over ordrens status -->
-            <ol class="order-timeline" aria-label="Ordrestatus">
+            <ol class="order-timeline" aria-label="Ordrestatus" th:if="${order.status.name() != 'CANCELLED'}">
 
                 <!-- TRIN 1: Bestilling modtaget -->
                 <!-- Dette trin er gennemført (complete), når ordren er nået videre
@@ -225,6 +220,14 @@
 
             </ol>
 
+            <!-- Vises i stedet for tidslinjen, når ordren er annulleret -->
+            <aside class="notice blue"
+                   th:if="${order.status.name() == 'CANCELLED'}">
+                <p>
+                    Der bliver ikke arbejdet videre på denne ordre.
+                </p>
+            </aside>
+
             <!-- Link til den enkelte ordre -->
             <a class="button primary"
                th:href="@{/my-orders/{id}(id=${order.orderId})}">
@@ -233,10 +236,7 @@
         </article>
 
     </main>
-    <footer class="footer"><div>
-        <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
-    </div>
-        <span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+    <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>
 
 </body>

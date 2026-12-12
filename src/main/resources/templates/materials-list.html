@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="da">
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,10 +9,7 @@
 </head>
 <body>
 <section class="page private-page">
-    <header class="site-header private-header"><div class="service">
-        <span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span>
-    </div>
-        <nav class="nav"><a class="logo" href="frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a><a href="my-orders.html">Mine ordrer</a><a href="my-orders.html">Min profil</a><span>Hej, Anders</span><a class="button outline" href="frontpage.html">Log ud</a></nav></header>
+    <header th:replace="~{thymeleaf-fragment :: header-customer}"></header>
     <main class="content order-detail"><a href="my-orders.html">← Mine ordrer</a><div class="title-row">
         <h1>Ordre #1042</h1>
         <span class="status paid">Betalt</span>
@@ -77,12 +74,9 @@
             </tr>
             </tbody>
         </table></div>
-        <p class="muted">Spørgsmål til materialerne? Din rådgiver hjælper på 45 87 10 01.</p>
+        <p class="muted">Spørgsmål til materialerne? Din rådgiver hjælper på <span th:replace="~{thymeleaf-fragment :: phone}"></span>.</p>
     </main>
-    <footer class="footer"><div>
-        <strong>Fog · Holder i længden</strong><small>Handelsbetingelser　·　Privatlivspolitik　·　Kontakt</small>
-    </div>
-        <span>Brug for hjælp? 45 87 10 01　·　carport@johannesfog.dk</span></footer>
+    <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>
 
 </body>
