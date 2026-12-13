@@ -126,8 +126,26 @@ public class PartsListCalculator {
     }
 
     //Det korteste brædt, der er mindst minLength langt, så der spildes mindst muligt træ
-    private Material shortestThatFits(String type, int minLength) {
-        return null;
+    private Material findShortest(String type, int neededLength) {
+        Material shortestMaterial = null;
+
+        for (Material material : materials){
+            //Tjek om det er den rigtige type materiale
+            boolean isRightType = material.getType().equals(type);
+            //Tjek om den er lang nok
+            boolean isLongEnough = material.getLength() >= neededLength;
+
+            if (isRightType && isLongEnough) {
+                if (shortestMaterial == null || material.getLength() < shortestMaterial.getLength()){
+                    shortestMaterial = material;
+                }
+            }
+        }
+
+        if(shortestMaterial == null){
+            throw new IllegalStateException("Mangler " + type + " på mindst" + neededLength + " cm");
+        }
+        return shortestMaterial;
     }
 
     private int findLongest(String type) {
