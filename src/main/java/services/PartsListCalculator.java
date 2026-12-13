@@ -17,11 +17,10 @@ public class PartsListCalculator {
     public static final int FRONT_OVERHANG = 100;         // cm fra forkant til første stolpe
     public static final int BACK_OVERHANG = 30;          // cm fra sidste stolpe til bagkant
     public static final int MAX_POST_DISTANCE = 310;      // cm max mellem to stolper
-    public static final int RAFTER_SPACING = 0;         // cm mellem spærene (CP01 siger max 60)
-
-    public static final int POST_BURIED = 0;             // cm stolpen graves ned i jorden
-    public static final int ROOF_PANEL_COVER_WIDTH = 0; // cm en tagplade dækker i bredden efter overlap
-    public static final int ROOF_PANEL_OVERLAP = 0;      // cm overlap, hver gang tagplader samles på langs
+    public static final int RAFTER_SPACING = 55;         // cm mellem spærene (CP01 siger max 60)
+    public static final int POST_BURIED = 90;             // cm stolpen graves ned i jorden
+    public static final int ROOF_PANEL_COVER_WIDTH = 100; // cm en tagplade dækker i bredden efter overlap
+    public static final int ROOF_PANEL_OVERLAP = 20;      // cm overlap, hver gang tagplader samles på langs
 
     private final List<Material> materials;
 
@@ -51,26 +50,17 @@ public class PartsListCalculator {
         return calcPostsPerSide(length) * 2;
     }
 
-    //Hvor stolperne står (cm fra forkanten)
-    public List<Integer> calcPostPositions(int length) {
-        return null;
-    }
 
     public int calcRafters(int length) {
-        return 0;
+        return (length / RAFTER_SPACING) + 1;
     }
 
     public int calcPostLength(int height) {
-        return 0;
+        return height + POST_BURIED;
     }
 
     public int calcRoofPanelsAcross(int width) {
-        return 0;
-    }
-
-    //Hvor mange lige store stykker en strækning skal deles i, når det længste brædt er maxLength
-    public int calcPieces(int distance, int maxLength) {
-        return 0;
+        return divideAndRoundUp(width, ROOF_PANEL_COVER_WIDTH);
     }
 
     //Remmen deles i stykker, og hver samling skal ligge midt over en stolpe
