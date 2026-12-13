@@ -163,6 +163,8 @@ public class PartsListCalculator {
         }
         return bestPostPosition;
     }
+
+    //Dividerer og runder op til nærmeste hele tal.
     private int divideAndRoundUp(int total, int step) {
         return (int) Math.ceil((double) total / step);
     }
