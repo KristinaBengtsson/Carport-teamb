@@ -152,6 +152,22 @@ public class PartsListCalculator {
 
 
     private void addRoofPanels(PartsList partsList, Carport carport) {
+        int length = carport.getLength();
+        int panelsAcross = calcRoofPanelsAcross(carport.getWidth());
+        int longestPanel = findLongest("roof_panel");
+        String description = "Tagplader monteres på spær";
+
+        //Hvis vi kan finde et panel der passer perfekt så bruger vi bare den
+        if (length <= longestPanel) {
+            Material panel = findShortest("roof_panel", length);
+            partsList.addLine(new PartsListLine(panel, panelsAcross, description));
+        //ELlers så bruger vi to paneler og sørger for at de følger overlapningsreglen
+        } else {
+            int totalLengthWithOverlap = length + ROOF_PANEL_OVERLAP;
+            int onePanelLength = divideAndRoundUp(totalLengthWithOverlap, 2);
+            Material panel = findShortest("roof_panel", onePanelLength);
+            partsList.addLine(new PartsListLine(panel, panelsAcross * 2, description));
+        }
     }
 
     //Deler en strækning i lige store stykker og vælger det korteste brædt, der dækker ét stykke.
