@@ -29,28 +29,24 @@
         <aside class="admin-notice">Alle priser er ekskl. moms. Ændringer gælder nye beregninger og ændrer ikke allerede afsendte tilbud.</aside>
         <form class="material-search" action="/admin-material-prices">
             <label>Søg i materialer<input type="search" placeholder="Materialenavn eller varenr."></label>
-            <span>5 materialer　·　Senest opdateret 01.12.2026</span>
+            <!-- Tæller materialerne i listen -->
+            <span th:text="${#lists.size(materials)} + ' materialer'">5 materialer</span>
         </form>
         <form action="/admin-material-prices">
             <div class="table-scroll material-price-table">
                 <table>
+                    <!-- 5 kolonner, samme antal som <td> i rækken -->
                     <thead><tr><th>Varenr.</th><th>Materiale</th><th>Længde</th><th>Enhed</th><th>Pris pr. enhed (kr.)</th><th>Opdateret</th></tr></thead>
                     <tbody>
+                    <!-- En række pr. materiale som kalder getters i Material-->
                     <tr th:each="m : ${materials}">
+                        <td th:text="${m.materialId}">1</td>
                         <td th:text="${m.description}">Beskrivelse</td>
                         <td th:text="${m.length} + ' cm'">300 cm</td>
                         <td>stk.</td>
                         <td th:text="${m.price}">0.00</td>
                     </tr>
                     </tbody>
-
-                    <!-- <tbody>
-                    <tr><td>100101</td><td>Stolper, 97 × 97 mm</td><td>300 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="450,00" aria-label="Pris for Stolper, 97 × 97 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100102</td><td>Remme, 45 × 195 mm</td><td>780 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="1.250,00" aria-label="Pris for Remme, 45 × 195 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100103</td><td>Spær, 45 × 195 mm</td><td>600 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="580,00" aria-label="Pris for Spær, 45 × 195 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100104</td><td>Tagplader, trapez</td><td>390 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="350,00" aria-label="Pris for Tagplader, trapez"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100105</td><td>Beslag og skruer</td><td>–</td><td>sæt</td><td><label class="price-input"><input type="text" value="796,00" aria-label="Pris for Beslag og skruer"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    </tbody> -->
                 </table>
             </div>
             <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>
