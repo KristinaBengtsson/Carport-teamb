@@ -68,6 +68,26 @@ public class MaterialMapper {
 
     //Admin ændrer prisen på ét materiale (US-14). Gamle ordrer ændres ikke, de har deres egen pris
     public void updatePrice(int materialId, double price) throws DatabaseException {
-        throw new UnsupportedOperationException("US-14: ikke implementeret endnu");
+        String sql = """
+              UPDATE material SET price = ? WHERE material_id = ?
+              """;
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
+            ps.setInt(1, materialId);
+            ps.setDouble(2, price);
+
+            int rowsAffected = ps.executeUpdate();   // antal rækker der blev ændret
+            if (rowsAffected == 0) {
+                throw new DatabaseException("Materialet findes ikke", "id: " + materialId);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Kunne ikke opdatere pris", e);
+            throw new DatabaseException("Kunne ikke opdatere prisen", e.getMessage());
+        }
     }
+
+
 }
