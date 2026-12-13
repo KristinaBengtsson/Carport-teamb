@@ -84,7 +84,7 @@ public class PartsListCalculator {
         //Kalder på vores stolpe metoder som vi lavede tidligere
         int neededLength = calcPostLength(carport.getHeight());
         int totalPosts = calcPosts(carport.getLength());
-        
+
         Material post = findShortest("post", neededLength);
         partsList.addLine(new PartsListLine(post, totalPosts, "Stolper nedgraves 90 cm i jord"));
     }
@@ -101,6 +101,8 @@ public class PartsListCalculator {
             partsList.addLine(new PartsListLine(beam, 2, description));
             return;
         }
+
+
     }
 
     private void addRafters(PartsList partsList, Carport carport) {
@@ -123,6 +125,24 @@ public class PartsListCalculator {
 
     // *** Hjælpe metoder ***
 
+    //Brugest til at finde den stolpe som vi kan smide remme nr 2 på hvis den første ikke er lang nok
+    private int findPostToJoinBeamOn(int length, int longestBeam){
+        //gaps er bare antallet af stolper - 1
+        int gaps = calcPostsPerSide(length) - 1;
+        int distanceBetweenFirstAndLastPost = length - FRONT_OVERHANG - BACK_OVERHANG;
+        int bestPostPosition = 0;
+
+        //For loop der kører indtil vi finder den sidste stolpe for den længst rem
+        for (int i = 0; i <= gaps; i++){
+            //Nuværende stolpe som vi er på
+            int postPosition = FRONT_OVERHANG + (distanceBetweenFirstAndLastPost * i) / gaps;
+            //Opdater bestPostPosition med den stolpe vi har fundet
+            if (postPosition <= longestBeam) {
+                bestPostPosition = postPosition;
+            }
+        }
+        return bestPostPosition;
+    }
     private int divideAndRoundUp(int total, int step) {
         return (int) Math.ceil((double) total / step);
     }
