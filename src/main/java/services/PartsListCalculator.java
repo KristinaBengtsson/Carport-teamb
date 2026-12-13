@@ -4,6 +4,7 @@ import entities.materials.Material;
 import entities.orders.Carport;
 import entities.orders.PartsList;
 import entities.orders.PartsListLine;
+import jakarta.servlet.http.Part;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -118,6 +119,13 @@ public class PartsListCalculator {
     }
 
     private void addRafters(PartsList partsList, Carport carport) {
+        //Udregner antallet af spær som vi har brug for ud fra vores carport længde ved hjælp af metode vi lavede tidligere
+        int totalRafters = calcRafters(carport.getLength());
+        //Find det korteste spærtræ som passer til vores mål
+        Material rafter = findShortest("rafter", carport.getWidth());
+
+        //Indsætter bare vores værdier
+        partsList.addLine(new PartsListLine(rafter, totalRafters, "Spær, monteres på rem"));
     }
 
     private void addFascia(PartsList partsList, Carport carport) {
