@@ -15,7 +15,7 @@ import java.util.List;
 
 public class OrderService {
 
-    // Midlertidige grænser (cm) - endelige værdier skal aftales og indsættes her
+    // Grænseværdier (cm)
     private static final int MIN_WIDTH = 240;
     private static final int MAX_WIDTH = 600;
     private static final int MIN_HEIGHT = 200;
@@ -134,6 +134,17 @@ public class OrderService {
         if(price <= 0){
             throw new IllegalUserDataException("Salgsprisen skal være større end 0");
         }
+    }
+
+    //Sender tilbuddet: henter orderen for at kendes dens status -> tjekker reglerne ->
+    // og beder mapperen gemme pris, note og status PENDING.
+    public boolean sendOffer(int orderId, int sellerId, double salesPrice, String sellerNote) throws DatabaseException{
+        Order order = orderMapper.getOrderById(orderId);
+        if(order == null){
+            return false;
+        }
+        offerValidation(order.getStatus(), salesPrice);
+        return orderMapper.sendOffer(salesPrice, sellerNote, orderId, sellerId);
     }
 
 }
