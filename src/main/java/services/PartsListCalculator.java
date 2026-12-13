@@ -190,6 +190,7 @@ public class PartsListCalculator {
         return shortestMaterial;
     }
 
+    //Finder længeste materiale ud fra type
     private int findLongest(String type) {
         int longest = 0;
         //Loop igennem vores materiale liste, tjek om materiale type passer. Hvis det gør så hold styr på hvad den længste er
