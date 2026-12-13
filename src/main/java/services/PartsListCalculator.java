@@ -115,11 +115,7 @@ public class PartsListCalculator {
 
     }
 
-    // *** Find det rigtige materiale ***
-
-    private List<Material> materialsOfType(String type) {
-        return null;
-    }
+    // *** Hjælpe metoder ***
 
     private int divideAndRoundUp(int total, int step) {
         return (int) Math.ceil((double) total / step);
