@@ -71,6 +71,18 @@
 
         <p class="muted">Har du ændringer? Kontakt os på <span th:replace="~{thymeleaf-fragment :: phone}"></span>.</p>
 
+        <!-- tilbuddet vises for kunden når sælgeren har sendt det-->
+        <aside class="notice blue" th:if="${order.status.name() == 'PENDING'}">
+            <h2>Dit tilbud er klar</h2>
+            <p>Pris ekskl. moms:
+                <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">19.996,00 kr.</strong>
+            </p>
+            <p th:if="${order.sellerNote}">
+                Note fra din rådgiver:
+                <span th:text="${order.sellerNote}">Note</span>
+            </p>
+        </aside>
+
         <!-- Annullering er kun mulig, hvis ordren ikke er betalt eller afsluttet -->
         <div th:if="${!order.isPaid and order.status.name() != 'CANCELLED'
              and order.status.name() != 'COMPLETED'}">

@@ -112,25 +112,40 @@
             </table>
         </div>
         <small>Alle kostpriser er ekskl. moms.</small>
+
         <aside class="price-calculation">
             <h2>Prisberegning · Udkast, ikke sendt</h2>
-            <div class="price-grid">
-                <div>
-                    <small>Kostpris ekskl. moms</small><strong>15.996,00 kr.</strong>
+                <!-- Formularen vises kun når orderen er under behandling -->
+            <form method="post"
+                  th:action="@{/seller-orders/{id}/sendOffer(id=${order.orderId})}"
+                  th:if="${order.status.name() == 'PROCESSING'}">
+
+                <div class="price-grid">
+                    <div>
+                        <small>Kostpris ekskl. moms</small><strong>15.996,00 kr.</strong>
+                    </div>
+                    <label><small>Salgspris ekskl. moms</small>
+                        <input type="number" name="salesPrice" step="0.01" min="0.01" required></label>
+                    <div>
+                        <small>Fortjeneste</small><strong>4.000,00 kr.</strong>
+                    </div>
+                    <div>
+                        <small>Fortjenstmargen</small><strong>20,0 %</strong>
+                    </div>
                 </div>
-                <label><small>Salgspris ekskl. moms</small><input type="text" value="19.996,00 kr."></label>
-                <div>
-                    <small>Fortjeneste</small><strong>4.000,00 kr.</strong>
+
+                <label><small>Note til kunden</small>
+                <textarea name="sellerNote" rows="3"></textarea>
+                </label>
+
+                <div class="actions">
+                    <button class ="button primary" type="submit">Send tilbud　→</button>
                 </div>
-                <div>
-                    <small>Fortjenstmargen</small><strong>20,0 %</strong>
-                </div>
-            </div>
-            <p>Kundens pris inkl. 25 % moms: 24.995,00 kr.　·　Fortjenstmargen = fortjeneste / salgspris ekskl. moms.</p>
-            <div class="actions">
-                <a class="button outline" href="seller-order.html">Gem pris</a><a class="button primary" href="seller.html">Send tilbud　→</a>
-            </div>
-            <small>Overtag ordren og gem prisen, før du sender tilbuddet til kunden.</small>
+            </form>
+
+
+            <small th:if="${order.status.name() == 'NEW'}">Overtag ordren, før du sender tilbuddet til kunden.</small>
+            <small th:if="${order.status.name() == 'PENDING'}">Tilbuddet er sendt til kunden.</small>
         </aside>
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
