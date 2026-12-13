@@ -110,11 +110,11 @@ public class PartsListCalculator {
         //Hvis de to remmer er samme længde så kan vi bare tilføje 4 af den samme
         if (firstBeam == secondBeam){
             partsList.addLine(new PartsListLine(firstBeam, 4, description));
+        //Ellers så tilføj dem individuelt
         } else {
             partsList.addLine(new PartsListLine(firstBeam, 2, description));
             partsList.addLine(new PartsListLine(secondBeam, 2, description));
         }
-
     }
 
     private void addRafters(PartsList partsList, Carport carport) {
