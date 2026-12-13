@@ -118,7 +118,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT o.order_id, o.created_at, o.status, o.is_paid,
+            SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
             c.carport_id, c.length, c.width, c.height
             FROM orders o
             JOIN carport c ON o.carport_id = c.carport_id
@@ -156,6 +156,11 @@ public class OrderMapper {
 
                     // Henter betalingsstatus fra databasen
                     order.setIsPaid(rs.getBoolean("is_paid"));
+                    order.setSellerNote(rs.getString("seller_note"));
+                    double price =rs.getDouble("sales_price");
+                    if (!rs.wasNull()){
+                        order.setTotalPrice(price);
+                    }
                     return order;
                 }
             }
@@ -423,8 +428,30 @@ public class OrderMapper {
         }
     }
 
+    // --- US 9 : Send Tilbud ---
+    public boolean sendOffer(double salesPrice, String sellerNote, int orderId, int sellerId) throws DatabaseException {
+        //Sender tilbuddet: gemmer salgpris og note samt sætter status til PENDING. Men kun hvis orderen er PROCESSING og tilhører sælgeren.
+        String sql = """
+                UPDATE orders
+                SET status = 'PENDING', sales_price = ?, seller_note = ?
+                WHERE order_id = ?
+                AND seller_id = ?
+                AND status = 'PROCESSING'
+                """;
 
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setDouble(1, salesPrice);
+            ps.setString(2, sellerNote);
+            ps.setInt(3, orderId);
+            ps.setInt(4, sellerId);
 
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke sende et tilbud", e.getMessage());
+        }
 
+    }
 
 }

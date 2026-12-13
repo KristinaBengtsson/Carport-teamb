@@ -38,6 +38,9 @@ public class OrderController {
         config.routes.get("/seller-orders/{id}", ctx -> showSellerOrder(ctx));
         config.routes.post("/seller-orders/{id}/takeOrder", ctx -> takeOrder(ctx));
 
+        //US9: send tilbud
+        config.routes.post("/seller-orders/{id}/sendOffer", ctx -> sendOffer(ctx));
+
         //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
 
@@ -190,6 +193,38 @@ public class OrderController {
         // Viser ordresiden igen - errorMessage følger med, fordi det er samme request.
         // Findes ordren ikke, viser showSellerOrder selv "Ordren blev ikke fundet"
         showSellerOrder(ctx);
+    }
+
+    // --- US9: send tilbud ---
+    private void sendOffer(Context ctx) throws DatabaseException {
+        if(!AccessController.requireRole(ctx,UserType.SELLER)) return;
+        Seller seller = ctx.sessionAttribute("user");
+
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        try {
+            //Henter pris og note fra sælgerens formular
+            double salesPrice = Double.parseDouble(ctx.formParam("salesPrice"));
+            String sellerNote = ctx.formParam("sellerNote");
+
+            //Sælgerens id kommer fra sessionen
+            boolean sent = orderService.sendOffer(orderId, seller.getUserId(), salesPrice, sellerNote);
+            if(sent){
+                ctx.redirect("/seller/orders");
+                return;
+            }
+            ctx.attribute("errorMessage", "Tilbuddet kunne ikke sendes, da orderen muligvis ikke er tildelt dig.");
+        }catch (NumberFormatException e){
+            ctx.attribute("errorMessage", "Skriv en salgpris som et tal");
+        }catch (IllegalUserDataException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+        //Viser ordresiden igen med en fejbesked
+        showSellerOrder(ctx);
+
     }
 
     // ---- US6: Sælgerens ordreoversigt ----

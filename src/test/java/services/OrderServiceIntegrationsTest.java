@@ -118,6 +118,4 @@ public class OrderServiceIntegrationsTest {
         assertEquals(2, order.getSeller().getUserId());
         assertEquals(OrderStatus.PROCESSING, order.getStatus());
     }
-
-
 }

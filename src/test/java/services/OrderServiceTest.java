@@ -1,5 +1,6 @@
 package services;
 
+import enums.OrderStatus;
 import exceptions.IllegalUserDataException;
 import org.junit.jupiter.api.Test;
 
@@ -70,5 +71,35 @@ class OrderServiceTest {
     @Test
     void lengthAboveMaxIsRejected(){
         assertThrows(IllegalUserDataException.class, ()-> orderService.sizeValidation(781,400,225));
+    }
+
+    @Test
+    void statusProcessingApproved(){
+        assertDoesNotThrow(()-> orderService.offerValidation(OrderStatus.PROCESSING, 100));
+    }
+
+    @Test
+    void statusNewRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.NEW, 100));
+    }
+
+    @Test
+    void statusPendingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.PENDING, 100));
+    }
+
+    @Test
+    void priceAboveMin(){
+        assertDoesNotThrow(()-> orderService.offerValidation(OrderStatus.PROCESSING, 1));
+    }
+
+    @Test
+    void priceAtMin(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.PROCESSING, 0));
+    }
+
+    @Test
+    void priceBelowMin(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.PROCESSING, -1));
     }
 }
