@@ -14,34 +14,41 @@ import java.util.List;
 public class PartsListCalculator {
 
     // Skal en regel ændres efter snak med Signe, ændres den her og ikke inde i metoderne.
-    public static final int RAFTER_SPACING = 0;          // cm mellem spærene (CP01 siger max 60)
-    public static final int FRONT_OVERHANG = 0;         // cm fra forkant til første stolpe
-    public static final int BACK_OVERHANG = 0;           // cm fra sidste stolpe til bagkant
-    public static final int MAX_POST_DISTANCE = 0;      // cm max mellem to stolper
+    public static final int FRONT_OVERHANG = 100;         // cm fra forkant til første stolpe
+    public static final int BACK_OVERHANG = 30;          // cm fra sidste stolpe til bagkant
+    public static final int MAX_POST_DISTANCE = 310;      // cm max mellem to stolper
+    public static final int RAFTER_SPACING = 0;         // cm mellem spærene (CP01 siger max 60)
+
     public static final int POST_BURIED = 0;             // cm stolpen graves ned i jorden
     public static final int ROOF_PANEL_COVER_WIDTH = 0; // cm en tagplade dækker i bredden efter overlap
     public static final int ROOF_PANEL_OVERLAP = 0;      // cm overlap, hver gang tagplader samles på langs
 
-    // Typerne svarer til CHECK-constrainten på material.type
-    public static final String POST = "post";
-    public static final String TIMBER = "timber";
-    public static final String FASCIA_BOARD = "fascia_board";
-    public static final String ROOF_PANEL = "roof_panel";
-
     private final List<Material> materials;
 
+    //Lader OrderService hente fra MaterialMapper istedet, på denne måde kan vi nemt køre unit tests.
     public PartsListCalculator(List<Material> materials) {
         this.materials = materials;
     }
 
     //Antal og mål: små metoder, så de er nemme at unit-teste
 
-    public int calcPostsPerSide(int length) {
-        return 0;
+    //Udregner stolper per side side som vi så ganger med 2 senere for at få totale antal stolper
+    public int calcPostsPerSide(int length){
+        //Samlet distance når man trækker overskud af remmen fra
+        int distanceBetweenFirstAndLastPost = length - FRONT_OVERHANG - BACK_OVERHANG;
+        //Tjekker hvor mange gange max for stolpe distance går op i distancen mellem de to yderste stolper
+        //  hvis distancen er mindre en grænsen så får vi et tal mellem nul og 1
+        int gaps = divideAndRoundUp(distanceBetweenFirstAndLastPost, MAX_POST_DISTANCE);
+        if (gaps < 1) {
+            //hvis tallet er mindre end ét så sørger vi for at vi som minimum altid har et gap.
+            gaps = 1;
+        }
+        //Antallet af stolper vil altid bare være antallet af mellemrum + 1
+        return gaps + 1;
     }
 
     public int calcPosts(int length) {
-        return 0;
+        return calcPostsPerSide(length) * 2;
     }
 
     //Hvor stolperne står (cm fra forkanten)
@@ -118,6 +125,10 @@ public class PartsListCalculator {
 
     private List<Material> materialsOfType(String type) {
         return null;
+    }
+
+    private int divideAndRoundUp(int total, int step) {
+        return (int) Math.ceil((double) total / step);
     }
 
     //Det korteste brædt, der er mindst minLength langt, så der spildes mindst muligt træ
