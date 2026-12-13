@@ -24,15 +24,26 @@
     </header>
     <main class="content admin-content">
         <p class="crumb">ADMINISTRATION　/　MATERIALEPRISER</p>
-        <div class="title-row"><h1>Materialepriser</h1><a class="button primary" href="/admin-material-prices">Gem priser</a></div>
+
+        <!-- besked efter gem (fejl eller succes)-->
+        <p th:if="${message}" th:text="${message}"></p>
+        <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+       <!-- <div class="title-row"><h1>Materialepriser</h1><a class="button primary" href="/admin-material-prices">Gem priser</a></div> -->
+
+        <!-- "Gem priser"-knappen er fjernet, hver række har sin egen Gem -->
+        <div class="title-row"><h1>Materialepriser</h1></div>
+        <p class="lead">Opdatér kostpriserne, der bruges til at beregne nye carporttilbud.</p>
+
         <p class="lead">Opdatér kostpriserne, der bruges til at beregne nye carporttilbud.</p>
         <aside class="admin-notice">Alle priser er ekskl. moms. Ændringer gælder nye beregninger og ændrer ikke allerede afsendte tilbud.</aside>
+
         <form class="material-search" action="/admin-material-prices">
             <label>Søg i materialer<input type="search" placeholder="Materialenavn eller varenr."></label>
             <!-- Tæller materialerne i listen -->
             <span th:text="${#lists.size(materials)} + ' materialer'">5 materialer</span>
         </form>
-        <form action="/admin-material-prices">
+
             <div class="table-scroll material-price-table">
                 <table>
                     <!-- 5 kolonner, samme antal som <td> i rækken -->
@@ -44,13 +55,22 @@
                         <td th:text="${m.description}">Beskrivelse</td>
                         <td th:text="${m.length} + ' cm'">300 cm</td>
                         <td>stk.</td>
-                        <td th:text="${m.price}">0.00</td>
+                       <!-- <td th:text="${m.price}">0.00</td> -->
+                        <!-- én lille form pr. række -->
+                        <td>
+                            <form method="post" action="/admin-material-prices/update">
+                                <input type="hidden" name="materialId" th:value="${m.materialId}">   <!-- hvilket materiale -->
+                                <input type="text" name="price" th:value="${m.price}">   <!-- nye pris -->
+                                <button type="submit">Gem</button>
+                            </form>
+                        </td>
                     </tr>
                     </tbody>
                 </table>
+
             </div>
-            <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>
-        </form>
+          <!--  <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>-->
+
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>
