@@ -24,7 +24,7 @@ public class MaterialMapper {
     //Alle materialer sorteret efter type og længde. Bruges af PartsListCalculator (US-5) og admin (US-14)
     public List<Material> getAllMaterials() throws DatabaseException {
         String sql = """
-                SELECT material_id, type, price, length, width, height
+                SELECT material_id, type, description, price, length, width, height
                 FROM material
                 ORDER BY type, length
                 """;
@@ -50,17 +50,18 @@ public class MaterialMapper {
     private Material mapRowToMaterial(ResultSet rs) throws SQLException {
         int id = rs.getInt("material_id");
         String type = rs.getString("type");
+        String description = rs.getString("description");
         double price = rs.getDouble("price");
         int length = rs.getInt("length");
         int width = rs.getInt("width");   // NULL i DB (fx tagplader) bliver automatisk til 0
         int height = rs.getInt("height");
 
         return switch (type) {
-            case "post"         -> new Post(id, type, price, length, width, height);
-            case "beam"         -> new Beam(id, type, price, length, width, height);
-            case "rafter"       -> new Rafter(id, type, price, length, width, height);
-            case "fascia_board" -> new FasciaBoard(id, type, price, length, width, height);
-            case "roof_panel"   -> new RoofPanel(id, type, price, length, width, height);
+            case "post"         -> new Post(id, type, description, price, length, width, height);
+            case "beam"         -> new Beam(id, type, description, price, length, width, height);
+            case "rafter"       -> new Rafter(id, type, description, price, length, width, height);
+            case "fascia_board" -> new FasciaBoard(id, type, description, price, length, width, height);
+            case "roof_panel"   -> new RoofPanel(id, type, description, price, length, width, height);
             default -> throw new SQLException("Ukendt materialetype i databasen: " + type);
         };
     }

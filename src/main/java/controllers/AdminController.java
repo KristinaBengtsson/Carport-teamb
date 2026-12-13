@@ -19,7 +19,7 @@ public class AdminController {
 
     public void setRoutes(JavalinConfig config) {
         config.routes.get("/admin-orders", ctx -> showAllOrdersToAdmin(ctx));
-        config.routes.get("/admin/material-prices", ctx -> showMaterialPrices(ctx));
+        config.routes.get("/admin-material-prices", ctx -> showMaterialPrices(ctx));
 
 
     }
