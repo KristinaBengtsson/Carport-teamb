@@ -118,7 +118,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT o.order_id, o.created_at, o.status, o.is_paid,
+            SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
             c.carport_id, c.length, c.width, c.height
             FROM orders o
             JOIN carport c ON o.carport_id = c.carport_id
@@ -156,6 +156,11 @@ public class OrderMapper {
 
                     // Henter betalingsstatus fra databasen
                     order.setIsPaid(rs.getBoolean("is_paid"));
+                    order.setSellerNote(rs.getString("seller_note"));
+                    double price =rs.getDouble("sales_price");
+                    if (!rs.wasNull()){
+                        order.setTotalPrice(price);
+                    }
                     return order;
                 }
             }
