@@ -133,6 +133,22 @@ public class PartsListCalculator {
         addFasciaForTwoSides(partsList, carport.getLength(), "Sternbrædder til siderne");
     }
 
+    private void addFasciaForTwoSides(PartsList partsList, int sideLength, String description){
+        int longestBoard = findLongest("fascia_board");
+
+        //Hvis carportens sidelængde er mindre end det længste sterntræ/brædt så kan vi bare finde det korteste og tilføje en for hver side
+        if (sideLength <= longestBoard){
+            Material board = findShortest("fascia_board", sideLength);
+            partsList.addLine(new PartsListLine(board, 2, description));
+        } else {
+            //Hvis vi har brug for flere så lad os lave et clean split og tilføje dem for hver side
+            int halfFascia = divideAndRoundUp(sideLength, 2);
+            Material board = findShortest("fascia_board", halfFascia);
+            partsList.addLine(new PartsListLine(board, 4, description));
+        }
+
+    }
+
 
 
     private void addRoofPanels(PartsList partsList, Carport carport) {
