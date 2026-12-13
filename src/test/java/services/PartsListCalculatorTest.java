@@ -75,7 +75,7 @@ class PartsListCalculatorTest {
     // Tester om stoplpen faktisk er gravet under jorden
     @Test
     void postLengthIsHeightPlus90() {
-        assertEquals(210, calculator.calcPostLength(210));
+        assertEquals(300, calculator.calcPostLength(210));
     }
 
     @Test
@@ -85,14 +85,14 @@ class PartsListCalculatorTest {
         PartsList partsList = calculator.calculate(carport);
 
         //For loop til at tjekke om vores rent faktisk kan regne sum ud
-        int partsQuantitySum = 0;
+        int totalQuantity = 0;
         double totalPrice = 0;
         for (PartsListLine line : partsList.getLines()){
-            partsQuantitySum += line.getQuantity();
+            totalQuantity += line.getQuantity();
             totalPrice += line.calculateLinePrice();
         }
         //Burde gerne have 47 dele i CP01
-        assertEquals(47, partsQuantitySum);
+        assertEquals(47, totalQuantity);
         //Prisen burde gerne være 16167.54,
         // sørg for at der bliver afrundet ellers fejler testen
         assertEquals(16167.54, totalPrice, 0.01);
@@ -101,5 +101,29 @@ class PartsListCalculatorTest {
         assertEquals(16167.54, partsTotalPrice, 0.01);
     }
 
+    @Test
+    void smallCarportNoSplits(){
+        Carport carport = new Carport(480, 300, 220);
+        PartsList partsList = calculator.calculate(carport);
+
+        // 6 linjer (ingen deling af remme, stern eller tagplader)
+        assertEquals(6, partsList.getLines().size());
+
+        // Tjekker specifikt remmen og det samlede antal dele
+        int totalQuantity = 0;
+        PartsListLine beamLine = null;
+        for (PartsListLine line : partsList.getLines()) {
+            totalQuantity += line.getQuantity();
+            if (line.getMaterial().getType().equals("beam")) {
+                beamLine = line;
+            }
+        }
+
+        assertNotNull(beamLine);
+        assertEquals(2, beamLine.getQuantity());
+        assertEquals(480, beamLine.getMaterial().getLength());
+        assertEquals(24, totalQuantity);
+        assertEquals(5347.24, partsList.getTotalPrice(), 0.01);
+    }
 
 }
