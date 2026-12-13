@@ -454,4 +454,40 @@ public class OrderMapper {
 
     }
 
+    // --- US 10 : Accepter tilbud ---
+    public boolean acceptOffer(int orderId, int customerId) throws DatabaseException{
+        String sql = """
+                UPDATE orders
+                SET status = 'ACCEPTED'
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'PENDING'""";
+        try(Connection connection = connectionPool.getConnection();
+        PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke acceptere tilbuddet", e.getMessage());
+        }
+    }
+    // --- US 10 : Afvis tilbud ---
+    public boolean rejectOffer(int orderId, int customerId) throws DatabaseException{
+        String sql = """
+                DELETE FROM orders
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'PENDING'""";
+        try(Connection connection = connectionPool.getConnection();
+            PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke afvise tilbuddet", e.getMessage());
+        }
+    }
+
 }
