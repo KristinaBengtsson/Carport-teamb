@@ -102,6 +102,18 @@ public class PartsListCalculator {
             return;
         }
 
+        //Hvis en remme ikke er nok så sammenkobbel to remmer
+        int splitAtPost = findPostToJoinBeamOn(length, longestBeam);
+        Material firstBeam = findShortest("beam", splitAtPost);
+        Material secondBeam = findShortest("beam", length - splitAtPost);
+
+        //Hvis de to remmer er samme længde så kan vi bare tilføje 4 af den samme
+        if (firstBeam == secondBeam){
+            partsList.addLine(new PartsListLine(firstBeam, 4, description));
+        } else {
+            partsList.addLine(new PartsListLine(firstBeam, 2, description));
+            partsList.addLine(new PartsListLine(secondBeam, 2, description));
+        }
 
     }
 
