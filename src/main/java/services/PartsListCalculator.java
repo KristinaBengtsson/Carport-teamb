@@ -85,7 +85,7 @@ public class PartsListCalculator {
         int longestBeam = findLongest("beam");
         String description = "Remme i sider, sadles ned i stolper";
 
-        //Starter med at se om vi kan passe en remme for hele carporten
+        //Starter med at se om vi kan passe en remme for hele carportens længde
         if (length <= longestBeam){
             //Find korteste spærtræ/remme der gør jobbet
             Material beam = findShortest("beam", length);
