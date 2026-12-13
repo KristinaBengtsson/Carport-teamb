@@ -129,7 +129,11 @@ public class PartsListCalculator {
     }
 
     private void addFascia(PartsList partsList, Carport carport) {
+        addFasciaForTwoSides(partsList, carport.getWidth(), "Sternbrædder til for- og bagende");
+        addFasciaForTwoSides(partsList, carport.getLength(), "Sternbrædder til siderne");
     }
+
+
 
     private void addRoofPanels(PartsList partsList, Carport carport) {
     }
