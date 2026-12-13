@@ -81,6 +81,8 @@ public class PartsListCalculator {
     }
 
     private void addPosts(PartsList partsList, Carport carport) {
+        int length = carport.getLength();
+        int longestBeam = findLongest("beam");
     }
 
     private void addBeams(PartsList partsList, Carport carport) {
@@ -119,7 +121,19 @@ public class PartsListCalculator {
         return null;
     }
 
-    private Material longestOfType(String type) {
-        return null;
+    private Material findLongest(String type) {
+        int longest = 0;
+        //Loop igennem vores materiale liste, tjek om materiale type passer. Hvis det gør så hold styr på hvad den længste er
+        for (Material material : materials){
+            if (material.getType().equals(type) && material.getLength() > longest){
+                longest = material.getLength();
+            }
+        }
+
+        //Burde meget gerne ikke ske men hvis det gør så har vi en exception for at håndtere det
+        if (longest == 0){
+            throw new IllegalStateException("Ingen materialer af typen " + type);
+        }
+        return longest;
     }
 }
