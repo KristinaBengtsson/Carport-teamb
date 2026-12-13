@@ -81,6 +81,15 @@ public class PartsListCalculator {
     }
 
     private void addPosts(PartsList partsList, Carport carport) {
+        //Kalder på vores stolpe metoder som vi lavede tidligere
+        int neededLength = calcPostLength(carport.getHeight());
+        int totalPosts = calcPosts(carport.getLength());
+        
+        Material post = findShortest("post", neededLength);
+        partsList.addLine(new PartsListLine(post, totalPosts, "Stolper nedgraves 90 cm i jord"));
+    }
+
+    private void addBeams(PartsList partsList, Carport carport) {
         int length = carport.getLength();
         int longestBeam = findLongest("beam");
         String description = "Remme i sider, sadles ned i stolper";
@@ -92,9 +101,6 @@ public class PartsListCalculator {
             partsList.addLine(new PartsListLine(beam, 2, description));
             return;
         }
-    }
-
-    private void addBeams(PartsList partsList, Carport carport) {
     }
 
     private void addRafters(PartsList partsList, Carport carport) {
