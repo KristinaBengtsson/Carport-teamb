@@ -83,6 +83,15 @@ public class PartsListCalculator {
     private void addPosts(PartsList partsList, Carport carport) {
         int length = carport.getLength();
         int longestBeam = findLongest("beam");
+        String description = "Remme i sider, sadles ned i stolper";
+
+        //Starter med at se om vi kan passe en remme for hele carporten
+        if (length <= longestBeam){
+            //Find korteste spærtræ/remme der gør jobbet
+            Material beam = findShortest("beam", length);
+            partsList.addLine(new PartsListLine(beam, 2, description));
+            return;
+        }
     }
 
     private void addBeams(PartsList partsList, Carport carport) {
