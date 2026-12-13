@@ -47,6 +47,24 @@ public class MaterialMapper {
         return materials;
     }
 
+    private Material mapRowToMaterial(ResultSet rs) throws SQLException {
+        int id = rs.getInt("material_id");
+        String type = rs.getString("type");
+        double price = rs.getDouble("price");
+        int length = rs.getInt("length");
+        int width = rs.getInt("width");   // NULL i DB (fx tagplader) bliver automatisk til 0
+        int height = rs.getInt("height");
+
+        return switch (type) {
+            case "post"         -> new Post(id, type, price, length, width, height);
+            case "beam"         -> new Beam(id, type, price, length, width, height);
+            case "rafter"       -> new Rafter(id, type, price, length, width, height);
+            case "fascia_board" -> new FasciaBoard(id, type, price, length, width, height);
+            case "roof_panel"   -> new RoofPanel(id, type, price, length, width, height);
+            default -> throw new SQLException("Ukendt materialetype i databasen: " + type);
+        };
+    }
+
     //Admin ændrer prisen på ét materiale (US-14). Gamle ordrer ændres ikke, de har deres egen pris
     public void updatePrice(int materialId, double price) throws DatabaseException {
         throw new UnsupportedOperationException("US-14: ikke implementeret endnu");
