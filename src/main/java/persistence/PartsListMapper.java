@@ -21,15 +21,15 @@ public class PartsListMapper {
         this.connectionPool = connectionPool;
     }
 
-    // Får forbindelsen udefra, fordi linjerne gemmes i SAMME transaktion som carport og ordre.
-    // VIGTIGT: luk IKKE connection her. OrderService gør det efter commit/rollback
-    public void createPartsListLines(Connection connection, int carportId, PartsList partsList) throws DatabaseException {
+    public void createPartsListLines(int carportId, PartsList partsList) throws DatabaseException {
         String sql = """
-                    INSERT INTO parts_list_line (carport_id, material_id, quantity, unit_price, unit, description)
-                    VALUES (?, ?, ?, ?, ?, ?)
-                    """;
+                INSERT INTO parts_list_line (carport_id, material_id, quantity, unit_price, unit, description)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+
             for (PartsListLine line : partsList.getLines()) {
                 ps.setInt(1, carportId);
                 ps.setInt(2, line.getMaterial().getMaterialId());
