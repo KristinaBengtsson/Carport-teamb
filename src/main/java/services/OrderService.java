@@ -147,4 +147,10 @@ public class OrderService {
         return orderMapper.sendOffer(salesPrice, sellerNote, orderId, sellerId);
     }
 
+    // --- US 10 : Accepter/afvis tilbud
+    public void offerResponseValidation(OrderStatus status){
+        if(status != OrderStatus.PENDING){
+            throw new IllegalUserDataException("Du kan kun svare på et tilbud, når en sælger har sendt det");
+        }
+    }
 }
