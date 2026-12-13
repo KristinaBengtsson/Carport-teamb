@@ -131,8 +131,3 @@ FROM (VALUES
           ('roof_panel',   'Tagplade, trapez 70/16 klar',               449.00, 480, NULL, NULL)
      ) AS v (type, description, price, length, width, height)
 WHERE NOT EXISTS (SELECT 1 FROM material);
-
--- Check the result:
-SELECT material_id, type, description, length, price
-FROM material
-ORDER BY type, length;
