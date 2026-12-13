@@ -63,26 +63,19 @@ public class PartsListCalculator {
         return divideAndRoundUp(width, ROOF_PANEL_COVER_WIDTH);
     }
 
-    //Remmen deles i stykker, og hver samling skal ligge midt over en stolpe
-    public List<Integer> calcBeamPieces(int length, int maxLength) {
-        return null;
-    }
-
-    public int calcRoofPanelPieces(int length, int maxLength) {
-        return 0;
-    }
-
     // *** Selve styklisten ***
 
     public PartsList calculate(Carport carport) {
         PartsList partsList = new PartsList();
 
+        //smider partsList og carport ind i metoderne så de ved hvad de skal tilføje til og hente fra
         addPosts(partsList, carport);
         addBeams(partsList, carport);
         addRafters(partsList, carport);
         addFascia(partsList, carport);
         addRoofPanels(partsList, carport);
 
+        //Sørger for at partsList har en udregnet total pris inden vi giver den tilbage
         partsList.calculateTotalPrice();
         return partsList;
     }
