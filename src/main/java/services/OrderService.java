@@ -199,4 +199,17 @@ public class OrderService {
         return round2(((salesPrice - costPrice) / salesPrice) * 100.0);
     }
 
+    public void validateSalesPrice(double costPrice, double salesPrice){
+        if (costPrice <= 0) {
+            throw new IllegalUserDataException("Kostprisen skal være større end 0 kr.");
+        }
+        double minPrice = calculateMinSalesPrice(costPrice);
+        double maxPrice = calculateMaxSalesPrice(costPrice);
+
+        if (salesPrice < minPrice || salesPrice > maxPrice) {
+            String minText = String.format(Locale.forLanguageTag("da-DK"), "%.2f", minPrice);
+            String maxText = String.format(Locale.forLanguageTag("da-DK"), "%.2f", maxPrice);
+            throw new IllegalUserDataException("Salgsprisen skal have en avance mellem 20 % og 40 % (" + minText + " kr. - " + maxText + " kr.).");
+        }
+    }
 }
