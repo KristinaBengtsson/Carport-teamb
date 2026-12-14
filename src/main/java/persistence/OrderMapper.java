@@ -120,12 +120,16 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
-            c.carport_id, c.length, c.width, c.height
+            SELECT o.order_id, o.created_at, o.status, o.cost_price, o.sales_price, o.is_paid, o.seller_note,
+            cp.carport_id, cp.length, cp.width, cp.height,
+            c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+            c.phone_number AS customer_phonenumber, c.adress AS customer_adress,
+            s.user_id AS seller_id, s.name AS seller_name
             FROM orders o
-            JOIN carport c ON o.carport_id = c.carport_id
+            JOIN carport cp ON o.carport_id = c.carport_id
+            JOIN users c ON o.customer.id = c.user_id
+            LEFT JOIN users s ON o.seller_id = s.user_id
             WHERE o.order_id = ?
-            AND o.customer_id = ?
             """;
 
         try (Connection connection = connectionPool.getConnection();
