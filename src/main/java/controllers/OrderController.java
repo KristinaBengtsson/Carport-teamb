@@ -50,6 +50,9 @@ public class OrderController {
 
         //US13: se stykliste efter betaling
         config.routes.get("/my-orders/{id}/materials-list", ctx -> showMaterialsList(ctx));
+
+        //US8: justere salgspris
+        config.routes.post("/seller-orders/{id}/price", ctx -> updateSalesPrice(ctx));
     }
 
     // ---- US1 : bestil carport ----
