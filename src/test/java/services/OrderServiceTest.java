@@ -102,4 +102,22 @@ class OrderServiceTest {
     void priceBelowMin(){
         assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.PROCESSING, -1));
     }
+
+    // Unit Tests for US8
+
+    @Test
+    void salesPriceAt20PercentMarginIsApproved() {
+        assertDoesNotThrow(() -> orderService.validateSalesPrice(1200.0, 1500.0));
+    }
+
+    @Test
+    void salesPriceBelow20PercentMarginIsRejectedAndShowsLimits() {
+        IllegalUserDataException ex = assertThrows(
+                IllegalUserDataException.class,
+                () -> orderService.validateSalesPrice(1200.0, 1499.99)
+        );
+        assertTrue(ex.getMessage().contains("1500,00"));
+        assertTrue(ex.getMessage().contains("2000,00"));
+    }
+
 }
