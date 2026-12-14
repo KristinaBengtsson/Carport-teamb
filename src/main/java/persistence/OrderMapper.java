@@ -91,6 +91,7 @@ public class OrderMapper {
                 SELECT order_id, created_at, status
                 FROM orders
                 WHERE customer_id = ?
+                AND <> 'CANCELLED'
                 ORDER BY created_at DESC
                 """;
 
@@ -125,6 +126,7 @@ public class OrderMapper {
                 JOIN carport c ON o.carport_id = c.carport_id
                 WHERE o.order_id = ?
                 AND o.customer_id = ?
+                AND o.status <> 'CANCELLED'
                 """;
 
         try (Connection connection = connectionPool.getConnection();
