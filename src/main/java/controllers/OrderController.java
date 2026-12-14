@@ -44,6 +44,7 @@ public class OrderController {
         //US10: accepter / afvis tilbud
         config.routes.post("/my-orders/{id}/accept", ctx -> acceptOffer(ctx));
         config.routes.post("/my-orders/{id}/reject", ctx -> rejectOffer(ctx));
+        config.routes.post("my-orders/{id}/pay", ctx -> payOrder(ctx));
 
         //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
@@ -276,6 +277,28 @@ public class OrderController {
             }
             ctx.attribute("errorMessage", "Tilbuddet kunne ikke afvises.");
         }catch(IllegalUserDataException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+        showOrder(ctx);
+    }
+
+    // --- US 10: Betal ---
+    private void payOrder(Context ctx) throws DatabaseException{
+        if(!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+        Customer customer = ctx.sessionAttribute("user");
+        Integer orderId = parseOrderId(ctx);
+        if(orderId == null) return;
+
+        try{
+            boolean paid = orderService.payOrder(orderId, customer.getUserId());
+            if(paid){
+                ctx.redirect("/my-orders/" + orderId);
+                return;
+            }
+            ctx.attribute("errorMessage", "Betalingen kunne ikke gennemføres.");
+        }catch (IllegalUserDataException e){
             ctx.attribute("errorMessage", e.getMessage());
         }catch (DatabaseException e){
             ctx.attribute("errorMessage", e.getMessage());

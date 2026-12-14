@@ -173,4 +173,20 @@ public class OrderService {
         offerResponseValidation(order.getStatus());
         return orderMapper.rejectOffer(orderId, customerId);
     }
+    //Kunden må kun betale, når tilbuddet er accepteret (ACCEPTED)
+    public void paymentValidation(OrderStatus status){
+        if(status != OrderStatus.ACCEPTED){
+            throw new IllegalUserDataException("Du kan kun betale, når du har accepteret tilbuddet");
+        }
+    }
+    //Kunden betaler: hent ordren, tjek reglen, bed mapperen sætte status COMPLETED
+    public boolean payOrder(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        paymentValidation(order.getStatus());
+        return orderMapper.payOrder(orderId, customerId);
+    }
+
 }

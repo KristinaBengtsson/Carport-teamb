@@ -494,4 +494,24 @@ public class OrderMapper {
             throw new DatabaseException("Kunne ikke afvise tilbuddet", e.getMessage());
         }
     }
+
+    // --- US 10 : Betal ---
+    //Sætter status til COMPLETE (og is_paid = true)
+    public boolean patOrder(int orderId, int customerId) throws DatabaseException{
+        String sql= """
+                UPDATE orders
+                SET status = 'COMPLETED', is_paid = true
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'ACCEPTED'""";
+        try(Connection connection = connectionPool.getConnection();
+        PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke gennemføre betalingen", e.getMessage());
+        }
+    }
 }

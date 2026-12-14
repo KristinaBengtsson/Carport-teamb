@@ -119,4 +119,20 @@ class OrderServiceTest {
         assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.ACCEPTED));
     }
 
+    //Test af betaling
+    @Test
+    void paymentPendingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.PENDING));
+    }
+
+    @Test
+    void paymentAcceptedApproved(){
+        assertDoesNotThrow(()-> orderService.paymentValidation(OrderStatus.ACCEPTED));
+    }
+
+    @Test
+    void paymentCompletedRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.COMPLETED));
+    }
+
 }
