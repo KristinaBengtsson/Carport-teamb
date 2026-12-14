@@ -4,6 +4,7 @@ import entities.orders.Order;
 import entities.orders.PartsList;
 import entities.users.*;
 import enums.UserType;
+import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
@@ -11,7 +12,6 @@ import io.javalin.http.Context;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import services.OrderService;
-
 import java.util.List;
 
 public class OrderController {
@@ -146,9 +146,9 @@ public class OrderController {
 
     // ---- US7: tage ordre og se kundens oplysninger ----
     private void showSellerOrder (Context ctx) throws DatabaseException {
-        if (!AccessController.requireRole(ctx, UserType.SELLER)) return;
+        if (!AccessController.requireRole(ctx, UserType.SELLER, UserType.ADMIN)) return;
 
-        Seller seller = ctx.sessionAttribute("user");
+        User user = ctx.sessionAttribute("user");
 
         // bruger hjælpemetoden til at parse order-id'et
         Integer orderId = parseOrderId(ctx);
@@ -167,10 +167,29 @@ public class OrderController {
                 order.getCarport().getCarportId()
         );
 
-        // Sender ordren, styklisten og sælgerens navn videre til HTML-siden
+        // US-8: Beregn tal til prisoversigten
+        double costPrice = order.getCostPrice() > 0 ? order.getCostPrice() : partsList.getTotalPrice();
+        double currentSalesPrice = order.getTotalPrice() != null ? order.getTotalPrice() : 0.0;
+        double profit = currentSalesPrice - costPrice;
+        double marginPercent = orderService.calculateMarginPercent(costPrice, currentSalesPrice);
+        double minPrice = orderService.calculateMinSalesPrice(costPrice);
+        double maxPrice = orderService.calculateMaxSalesPrice(costPrice);
+
+        boolean canEditPrice = orderService.canEditPrice(order, user);
+        boolean canSendOffer = order.getStatus() == OrderStatus.PROCESSING
+                && order.getSeller() != null
+                && order.getSeller().getUserId() == user.getUserId();
+
         ctx.attribute("order", order);
         ctx.attribute("partsList", partsList);
-        ctx.attribute("sellerName", seller.getName());
+        ctx.attribute("sellerName", user.getName());
+        ctx.attribute("costPrice", costPrice);
+        ctx.attribute("profit", profit);
+        ctx.attribute("marginPercent", marginPercent);
+        ctx.attribute("minPrice", minPrice);
+        ctx.attribute("maxPrice", maxPrice);
+        ctx.attribute("canEditPrice", canEditPrice);
+        ctx.attribute("canSendOffer", canSendOffer);
 
         ctx.render("seller-order.html");
     }
