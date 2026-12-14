@@ -53,8 +53,23 @@
                     <span th:text="${order.customer.address}">Skovvej 18, 2800 Kongens Lyngby</span>
                 </p></article>
 
-            <article><h2>Carportens mål</h2>
-                <p>Bredde: 600 cm　·　Længde: 780 cm<br>Højde: 240 cm<br>Betalingsstatus: Ikke betalt</p></article>
+            <article>
+                <h2>Carportens mål</h2>
+                <p>
+                    Bredde:
+                    <span th:text="${order.carport.width}">600</span> cm
+                    · Længde:
+                    <span th:text="${order.carport.length}">780</span> cm
+                    <br>
+                    Højde:
+                    <span th:text="${order.carport.height}">240</span> cm
+                    <br>
+                    Betalingsstatus:
+                    <strong th:text="${order.isPaid ? 'Betalt' : 'Ikke betalt'}">
+                        Ikke betalt
+                    </strong>
+                </p>
+            </article>
         </div>
         <h2>Stykliste og kostpris</h2>
         <div class="table-scroll seller-cost-table">
@@ -68,45 +83,35 @@
                     <th>I alt</th>
                 </tr></thead>
                 <tbody>
-                <tr>
-                    <td><strong>Stolper, 97 × 97 mm<br>Trykimprægneret fyr</strong></td>
-                    <td>300 cm</td>
-                    <td>6</td>
-                    <td>stk.</td>
-                    <td>450,00 kr.</td>
-                    <td>2.700,00 kr.</td>
-                </tr>
-                <tr>
-                    <td><strong>Remme, 45 × 195 mm<br>Bærende remme</strong></td>
-                    <td>780 cm</td>
-                    <td>2</td>
-                    <td>stk.</td>
-                    <td>1.250,00 kr.</td>
-                    <td>2.500,00 kr.</td>
-                </tr>
-                <tr>
-                    <td><strong>Spær, 45 × 195 mm<br>Tagkonstruktion</strong></td>
-                    <td>600 cm</td>
-                    <td>10</td>
-                    <td>stk.</td>
-                    <td>580,00 kr.</td>
-                    <td>5.800,00 kr.</td>
-                </tr>
-                <tr>
-                    <td><strong>Tagplader, trapez<br>Klar tagbeklædning</strong></td>
-                    <td>390 cm</td>
-                    <td>12</td>
-                    <td>stk.</td>
-                    <td>350,00 kr.</td>
-                    <td>4.200,00 kr.</td>
-                </tr>
-                <tr>
-                    <td><strong>Beslag og skruer<br>Samlet montagepakke</strong></td>
-                    <td>–</td>
-                    <td>1</td>
-                    <td>sæt</td>
-                    <td>796,00 kr.</td>
-                    <td>796,00 kr.</td>
+                <tr th:each="line : ${partsList.lines}">
+                    <td>
+                        <strong th:text="${line.material.type == 'post' ? 'Stolper' :
+                        line.material.type == 'beam' ? 'Remme' :
+                        line.material.type == 'rafter' ? 'Spær' :
+                        line.material.type == 'fascia_board' ? 'Stern' :
+                        line.material.type == 'roof_panel' ? 'Tagplader' :
+                        line.material.type}">
+                            Materiale
+                        </strong>
+                        <br>
+                        <span th:text="${line.description}">Beskrivelse</span>
+                    </td>
+
+                    <td th:text="${line.material.width + ' × ' + line.material.height + ' mm, ' + line.material.length + ' cm'}">
+                        100 × 100 mm, 300 cm
+                    </td>
+
+                    <td th:text="${line.quantity}">6</td>
+
+                    <td th:text="${line.unit}">stk.</td>
+
+                    <td th:text="${#numbers.formatDecimal(line.material.price, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                        450,00 kr.
+                    </td>
+
+                    <td th:text="${#numbers.formatDecimal(line.material.price * line.quantity, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                        2.700,00 kr.
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -114,39 +119,92 @@
         <small>Alle kostpriser er ekskl. moms.</small>
 
         <aside class="price-calculation">
-            <h2>Prisberegning · Udkast, ikke sendt</h2>
-                <!-- Formularen vises kun når orderen er under behandling -->
+            <h2 th:text="${order.status.name() == 'PROCESSING' ?
+        'Prisberegning · Udkast, ikke sendt' : 'Prisberegning'}">
+                Prisberegning
+            </h2>
+
+            <!-- Formularen vises kun, mens sælgeren arbejder på tilbuddet -->
             <form method="post"
                   th:action="@{/seller-orders/{id}/sendOffer(id=${order.orderId})}"
                   th:if="${order.status.name() == 'PROCESSING'}">
 
                 <div class="price-grid">
                     <div>
-                        <small>Kostpris ekskl. moms</small><strong>15.996,00 kr.</strong>
+                        <small>Kostpris ekskl. moms</small>
+                        <strong th:text="${#numbers.formatDecimal(partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                            0,00 kr.
+                        </strong>
                     </div>
-                    <label><small>Salgspris ekskl. moms</small>
-                        <input type="number" name="salesPrice" step="0.01" min="0.01" required></label>
-                    <div>
-                        <small>Fortjeneste</small><strong>4.000,00 kr.</strong>
-                    </div>
-                    <div>
-                        <small>Fortjenstmargen</small><strong>20,0 %</strong>
-                    </div>
+
+                    <label>
+                        <small>Salgspris ekskl. moms</small>
+                        <input type="number" name="salesPrice" step="0.01" min="0.01" required>
+                    </label>
                 </div>
 
-                <label><small>Note til kunden</small>
-                <textarea name="sellerNote" rows="3"></textarea>
+                <label>
+                <small>Note til kunden</small>
+                    <textarea name="sellerNote" rows="3"></textarea>
                 </label>
 
                 <div class="actions">
-                    <button class ="button primary" type="submit">Send tilbud　→</button>
+                    <button class="button primary" type="submit">Send tilbud →</button>
                 </div>
             </form>
 
+            <!-- Vises efter at sælgeren har sendt tilbuddet -->
+            <div th:if="${order.status.name() != 'PROCESSING'}">
 
-            <small th:if="${order.status.name() == 'NEW'}">Overtag ordren, før du sender tilbuddet til kunden.</small>
-            <small th:if="${order.status.name() == 'PENDING'}">Tilbuddet er sendt til kunden.</small>
+                <div class="price-grid">
+                    <div>
+                        <small>Kostpris ekskl. moms</small>
+                        <strong th:text="${#numbers.formatDecimal(partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                            0,00 kr.
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Salgspris ekskl. moms</small>
+                        <strong th:text="${order.totalPrice != null ?
+                    #numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.' :
+                    'Ikke fastsat'}">
+                            Ikke fastsat
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Fortjeneste</small>
+                        <strong th:if="${order.totalPrice != null}"
+                                th:text="${#numbers.formatDecimal(order.totalPrice - partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                            0,00 kr.
+                        </strong>
+                        <strong th:if="${order.totalPrice == null}">Afventer tilbud</strong>
+                    </div>
+
+                    <div>
+                        <small>Fortjenstmargen</small>
+                        <strong th:if="${order.totalPrice != null and order.totalPrice > 0}"
+                                th:text="${#numbers.formatDecimal(((order.totalPrice - partsList.totalPrice) / order.totalPrice) * 100, 1, 'POINT', 1, 'COMMA') + ' %'}">
+                            0,0 %
+                        </strong>
+                        <strong th:if="${order.totalPrice == null or order.totalPrice <= 0}">
+                            Afventer tilbud
+                        </strong>
+                    </div>
+                </div>
+
+                <div th:if="${order.sellerNote != null and !order.sellerNote.isEmpty()}">
+                    <small>Note til kunden</small>
+                    <p th:text="${order.sellerNote}">Sælgerens note</p>
+                </div>
+            </div>
+
+            <small th:if="${order.status.name() == 'NEW'}">
+                Overtag ordren, før du sender tilbuddet til kunden.
+            </small>
         </aside>
+
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>

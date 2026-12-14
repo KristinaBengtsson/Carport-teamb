@@ -35,7 +35,7 @@ public class PartsListMapper {
                 ps.setInt(2, line.getMaterial().getMaterialId());
                 ps.setInt(3, line.getQuantity());
                 ps.setDouble(4, line.getMaterial().getPrice()); // fastfryser prisen (US-5 AC-4)
-                ps.setString(5, "stk");
+                ps.setString(5, line.getUnit());
                 ps.setString(6, line.getDescription());
                 ps.executeUpdate();
             }
@@ -48,7 +48,7 @@ public class PartsListMapper {
     // Styklisten til en carport, med de frosne priser. Bruges af sælger (US-8) og kunden efter betaling (US-13)
     public PartsList getPartsListByCarportId(int carportId) throws DatabaseException {
         String sql = """
-                    SELECT pl.parts_list_line_id, pl.quantity, pl.unit_price, pl.description,
+                    SELECT pl.parts_list_line_id, pl.quantity, pl.unit_price, pl.unit, pl.description,
                            m.material_id, m.type, m.length, m.width, m.height
                     FROM parts_list_line pl
                     JOIN material m ON pl.material_id = m.material_id
@@ -70,6 +70,7 @@ public class PartsListMapper {
                             rs.getInt("parts_list_line_id"),
                             material,
                             rs.getInt("quantity"),
+                            rs.getString("unit"),
                             rs.getString("description")
                     );
                     partsList.addLine(line);

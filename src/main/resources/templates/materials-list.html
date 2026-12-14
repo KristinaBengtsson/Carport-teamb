@@ -10,67 +10,80 @@
 <body>
 <section class="page private-page">
     <header th:replace="~{thymeleaf-fragment :: header-customer}"></header>
-    <main class="content order-detail"><a href="my-orders.html">← Mine ordrer</a><div class="title-row">
-        <h1>Ordre #1042</h1>
-        <span class="status paid">Betalt</span>
-    </div>
-        <p class="muted">Bestilt 1. december 2026　·　Carport på mål</p>
+    <main class="content order-detail"><a href="/my-orders">← Mine ordrer</a>
+        <div class="title-row">
+            <h1>Ordre #<span th:text="${order.orderId}">1042</span></h1>
+            <span class="status paid"
+                  th:if="${order.isPaid}">
+                Betalt
+            </span>
+        </div>
+        <p class="muted">
+            Bestilt
+            <span th:text="${#temporals.format(order.date, 'd. MMMM yyyy')}">
+                1. december 2026
+            </span>
+            　·　Carport på mål
+        </p>
         <div class="product">
-            <img src="/img/carport-hero.jpg" alt="Carport ved et dansk hus"><div>
-            <h2>Din carport på mål</h2>
-            <p>Bredde　600 cm<br>Længde　780 cm<br>Højde　 240 cm</p>
-            <small>Illustrationen er vejledende.</small>
+            <img src="/img/carport-hero.jpg" alt="Carport ved et dansk hus">
+            <div>
+                <h2>Din carport på mål</h2>
+                <p>
+                    Bredde　<span th:text="${order.carport.width}">600</span> cm<br>
+                    Længde　<span th:text="${order.carport.length}">780</span> cm<br>
+                    Højde　<span th:text="${order.carport.height}">240</span> cm
+                </p>
+                <small>Illustrationen er vejledende.</small>
+            </div>
         </div>
-        </div>
-        <aside class="notice green"><h3>Betaling modtaget · 24.995,00 kr. inkl. moms</h3>
-            <p>Din stykliste er nu klar. Vi kontakter dig om afhentning eller levering.</p></aside>
+        <aside class="notice green">
+            <h3>Betaling modtaget</h3>
+            <p>Din stykliste er nu klar. Vi kontakter dig om afhentning eller levering.</p>
+        </aside>
         <div class="title-row">
             <h2>Din stykliste</h2>
-            <a class="button outline" href="data:text/plain;charset=utf-8,FOG%20Stykliste%20ordre%201042%0AStolper%2097x97%20mm%3A%206%20stk.%0ARemme%2045x195%20mm%3A%202%20stk.%0ASpaer%2045x195%20mm%3A%2010%20stk." download="materials-list-1042.txt">Hent stykliste</a>
+            <a class="button outline"
+               href="#"
+               onclick="downloadMaterialsList(); return false;">
+                Hent stykliste
+            </a>
         </div>
-        <div class="table-scroll"><table>
+        <div class="table-scroll">
+            <table class="materials-table">
             <thead><tr>
                 <th>Materiale</th>
-                <th>Længde</th>
+                <th>Mål</th>
                 <th>Antal</th>
                 <th>Enhed</th>
                 <th>Beskrivelse</th>
             </tr></thead>
             <tbody>
-            <tr>
-                <td>Stolper, 97 × 97 mm</td>
-                <td>300 cm</td>
-                <td>6</td>
-                <td>stk.</td>
-                <td>Trykimprægneret fyr</td>
+            <!-- Gennemløber alle materialelinjer i styklisten -->
+            <tr th:each="line : ${partsList.lines}">
+                <td th:text="${
+                    line.material.type == 'post' ? 'Stolper' :
+                    line.material.type == 'beam' ? 'Remme' :
+                    line.material.type == 'rafter' ? 'Spær' :
+                    line.material.type == 'fascia_board' ? 'Sternbrædder' :
+                    line.material.type == 'roof_panel' ? 'Tagplader' :
+                    line.material.type
+            }">Stolper</td>
+                <td>
+                    <span th:if="${line.material.width != 0 and line.material.height != 0}"
+                          th:text="${line.material.width + ' × ' + line.material.height + ' mm, '}">
+                        97 × 97 mm,
+                    </span>
+                    <span th:text="${line.material.length + ' cm'}">300 cm</span>
+                </td>
+                <td th:text="${line.quantity}">6</td>
+                <td th:text="${line.unit}">stk.</td>
+                <td th:text="${line.description}">Trykimprægneret fyr</td>
             </tr>
-            <tr>
-                <td>Remme, 45 × 195 mm</td>
-                <td>780 cm</td>
-                <td>2</td>
-                <td>stk.</td>
-                <td>Bærende remme</td>
-            </tr>
-            <tr>
-                <td>Spær, 45 × 195 mm</td>
-                <td>600 cm</td>
-                <td>10</td>
-                <td>stk.</td>
-                <td>Tagkonstruktion</td>
-            </tr>
-            <tr>
-                <td>Tagplader, trapez</td>
-                <td>390 cm</td>
-                <td>12</td>
-                <td>stk.</td>
-                <td>Klar tagbeklædning</td>
-            </tr>
-            <tr>
-                <td>Beslag og skruer</td>
-                <td>–</td>
-                <td>1</td>
-                <td>sæt</td>
-                <td>Samlet montagepakke</td>
+
+            <!-- Besked hvis styklisten ikke indeholder materialer -->
+            <tr th:if="${#lists.isEmpty(partsList.lines)}">
+                <td colspan="5">Der er endnu ingen materialer i styklisten.</td>
             </tr>
             </tbody>
         </table></div>
@@ -79,5 +92,38 @@
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>
 
+<script>
+    function downloadMaterialsList() {
+
+        // Henter alle materialelinjer fra tabellen
+        const rows = document.querySelectorAll(".materials-table tbody tr");
+
+        let content = "Fog - Stykliste\n";
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll("td");
+
+            if (cells.length === 5) {
+                content += Array.from(cells)
+                    .map(cell => cell.innerText.trim())
+                    .join(" | ") + "\n";
+            }
+        });
+
+        // Opretter en tekstfil til download
+        const blob = new Blob([content], {
+            type: "text/plain;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "stykliste.txt";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+</script>
 </body>
 </html>
