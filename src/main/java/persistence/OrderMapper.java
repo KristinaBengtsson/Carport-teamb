@@ -89,7 +89,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Find kundens ordrer og vis de nyeste først
         String sql = """
-                SELECT order_id, created_at, status
+                SELECT order_id, created_at, status, is_paid
                 FROM orders
                 WHERE customer_id = ?
                 ORDER BY created_at DESC
@@ -106,6 +106,7 @@ public class OrderMapper {
                             rs.getTimestamp("created_at").toLocalDateTime(),
                             OrderStatus.valueOf(rs.getString("status"))
                     );
+                    order.setIsPaid(rs.getBoolean("is_paid"));
                     orders.add(order);
                 }
             }
@@ -181,12 +182,17 @@ public class OrderMapper {
         //SQL-forespørgsel:
         String sql = """
            SELECT o.order_id, o.created_at, o.status,
-                   c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
-                   c.phone_number AS customer_phonenumber, c.address AS customer_address,
-                   s.user_id AS seller_id, s.name AS seller_name
+               c.user_id AS customer_id, c.name AS customer_name,
+               c.email AS customer_email,
+               c.phone_number AS customer_phonenumber,
+               c.address AS customer_address,
+               s.user_id AS seller_id, s.name AS seller_name,
+               cp.carport_id, cp.length, cp.width, cp.height,
+               o.is_paid, o.sales_price, o.cost_price, o.seller_note
            FROM orders o
-           JOIN users c      ON o.customer_id = c.user_id
+           JOIN users c ON o.customer_id = c.user_id
            LEFT JOIN users s ON o.seller_id = s.user_id
+           JOIN carport cp ON o.carport_id = cp.carport_id
            WHERE o.order_id = ?
            """;
 
@@ -197,6 +203,14 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+
+                    // Henter carportens mål
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
 
                     // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
                     // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
@@ -218,16 +232,23 @@ public class OrderMapper {
                     }
 
 
-                    // Samler ordren med kunde og sælger.
-                    return new Order(
+                    // Opretter ordren med alle oplysninger
+                    Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            null,
+                            rs.getObject("sales_price") != null
+                                    ? rs.getDouble("sales_price") : null,
                             OrderStatus.valueOf(rs.getString("status")),
-                            null,
+                            carport,
                             seller,
                             customer
                     );
+
+                    order.setIsPaid(rs.getBoolean("is_paid"));
+                    order.setCostPrice(rs.getDouble("cost_price"));
+                    order.setSellerNote(rs.getString("seller_note"));
+
+                    return order;
                 }
             }
         }catch (SQLException e){
