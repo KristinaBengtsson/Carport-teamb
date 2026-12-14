@@ -56,6 +56,14 @@
             </div>
         </div>
 
+        <!-- US-13: Vis stykliste, hvis ordren er betalt -->
+        <div th:if="${order.isPaid}">
+            <a class="button outline"
+               th:href="@{/my-orders/{id}/materials-list(id=${order.orderId})}">
+                Se stykliste →
+            </a>
+        </div>
+
         <!-- Vises, når kunden har annulleret ordren -->
         <aside class="notice blue" th:if="${order.status.name() == 'CANCELLED'}">
             <h2>Din ordre er annulleret</h2>

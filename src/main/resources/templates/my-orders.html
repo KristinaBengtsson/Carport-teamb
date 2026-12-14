@@ -233,6 +233,13 @@
                th:href="@{/my-orders/{id}(id=${order.orderId})}">
                 Se ordre　→
             </a>
+
+            <!-- US-13: Vis kun linket til styklisten, hvis ordren er betalt -->
+            <a class="button outline"
+               th:if="${order.isPaid}"
+               th:href="@{/my-orders/{id}/materials-list(id=${order.orderId})}">
+                Se stykliste →
+            </a>
         </article>
 
     </main>

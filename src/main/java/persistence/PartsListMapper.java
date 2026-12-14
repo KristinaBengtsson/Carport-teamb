@@ -35,7 +35,7 @@ public class PartsListMapper {
                 ps.setInt(2, line.getMaterial().getMaterialId());
                 ps.setInt(3, line.getQuantity());
                 ps.setDouble(4, line.getMaterial().getPrice()); // fastfryser prisen (US-5 AC-4)
-                ps.setString(5, "stk");
+                ps.setString(5, line.getUnit());
                 ps.setString(6, line.getDescription());
                 ps.executeUpdate();
             }
@@ -70,6 +70,7 @@ public class PartsListMapper {
                             rs.getInt("parts_list_line_id"),
                             material,
                             rs.getInt("quantity"),
+                            rs.getString("unit"),
                             rs.getString("description")
                     );
                     partsList.addLine(line);
