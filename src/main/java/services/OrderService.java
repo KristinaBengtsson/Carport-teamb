@@ -5,7 +5,9 @@ import entities.orders.Order;
 import entities.orders.PartsList;
 import entities.users.Customer;
 import entities.materials.Material;
+import entities.users.User;
 import enums.OrderStatus;
+import enums.UserType;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
@@ -14,6 +16,7 @@ import persistence.OrderMapper;
 import persistence.PartsListMapper;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 public class OrderService {
 
@@ -24,6 +27,8 @@ public class OrderService {
     private static final int MAX_HEIGHT = 250;
     private static final int MIN_LENGTH = 240;
     private static final int MAX_LENGTH = 780;
+    private static final double MIN_MARGIN = 0.20;
+    private static final double MAX_MARGIN = 0.40;
 
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
@@ -172,6 +177,26 @@ public class OrderService {
         }
         offerValidation(order.getStatus(), salesPrice);
         return orderMapper.sendOffer(salesPrice, sellerNote, orderId, sellerId);
+    }
+
+    private double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
+    }
+
+    //Dækningsgrad
+    public double calculateMinSalesPrice(double costPrice) {
+        return round2(costPrice / (1.0 - MIN_MARGIN)); // 20 % -> costPrice / 0.80
+    }
+
+    public double calculateMaxSalesPrice(double costPrice) {
+        return round2(costPrice / (1.0 - MAX_MARGIN)); // 40 % -> costPrice / 0.60
+    }
+
+    public double calculateMarginPercent(double costPrice, double salesPrice) {
+        if (salesPrice <= 0) {
+            return 0.0;
+        }
+        return round2(((salesPrice - costPrice) / salesPrice) * 100.0);
     }
 
 }
