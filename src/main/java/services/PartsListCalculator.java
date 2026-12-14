@@ -223,7 +223,7 @@ public class PartsListCalculator {
         }
 
         if(shortestMaterial == null){
-            throw new IllegalStateException("Mangler " + type + " på mindst" + neededLength + " cm");
+            throw new IllegalStateException("Mangler " + type + " på mindst " + neededLength + " cm");
         }
         return shortestMaterial;
     }

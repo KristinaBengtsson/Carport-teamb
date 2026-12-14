@@ -55,26 +55,28 @@ public class OrderMapper {
         }
         return carport;
     }
-    //Gem orderen
-    public Order createOrder(Order order) throws DatabaseException{
-        String sql = "INSERT INTO orders (customer_id, carport_id) VALUES (?, ?)";
-        try (
-                Connection connection = connectionPool.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+    //Gem ordren i databasen
+    public Order createOrder(Order order) throws DatabaseException {
+        String sql = "INSERT INTO orders (customer_id, carport_id, cost_price, sales_price) VALUES (?, ?, ?, ?)";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
             ps.setInt(1, order.getCustomer().getUserId());
             ps.setInt(2, order.getCarport().getCarportId());
+            ps.setDouble(3, order.getCostPrice());
+            ps.setDouble(4, order.getTotalPrice());
             ps.executeUpdate();
-            //Henter det id som databasen lige har givet orderen
+
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
                     order.setOrderId(rs.getInt("order_id"));
                 } else {
-                    throw new DatabaseException("Orderen kunne ikke oprettes");
+                    throw new DatabaseException("Ordren kunne ikke oprettes");
                 }
             }
         } catch (SQLException e) {
             logger.error(e.getMessage());
-            throw new DatabaseException("Orderen blev ikke gemt");
+            throw new DatabaseException("Ordren blev ikke gemt", e.getMessage());
         }
         return order;
     }
