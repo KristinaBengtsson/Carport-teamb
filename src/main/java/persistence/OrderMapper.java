@@ -136,10 +136,17 @@ public class OrderMapper {
              PreparedStatement ps = connection.prepareStatement(sql)) {
 
             ps.setInt(1, orderId);
-            ps.setInt(2, customerId);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+
+                    Customer customer = new Customer(
+                            rs.getInt("customer_id"),
+                            rs.getString("customer_name"),
+                            rs.getString("customer_email"), null,
+                            rs.getString("customer_phonenumber"),
+                            rs.getString("customer_address")
+                    );
 
                     // Opretter carporten med målene fra databasen
                     Carport carport = new Carport(
