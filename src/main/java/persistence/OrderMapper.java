@@ -120,33 +120,22 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT o.order_id, o.created_at, o.status, o.cost_price, o.sales_price, o.is_paid, o.seller_note,
-            cp.carport_id, cp.length, cp.width, cp.height,
-            c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
-            c.phone_number AS customer_phonenumber, c.adress AS customer_adress,
-            s.user_id AS seller_id, s.name AS seller_name
+            SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
+            c.carport_id, c.length, c.width, c.height
             FROM orders o
-            JOIN carport cp ON o.carport_id = c.carport_id
-            JOIN users c ON o.customer.id = c.user_id
-            LEFT JOIN users s ON o.seller_id = s.user_id
+            JOIN carport c ON o.carport_id = c.carport_id
             WHERE o.order_id = ?
+            AND o.customer_id = ?
             """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
 
             ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-
-                    Customer customer = new Customer(
-                            rs.getInt("customer_id"),
-                            rs.getString("customer_name"),
-                            rs.getString("customer_email"), null,
-                            rs.getString("customer_phonenumber"),
-                            rs.getString("customer_address")
-                    );
 
                     // Opretter carporten med målene fra databasen
                     Carport carport = new Carport(
@@ -191,15 +180,18 @@ public class OrderMapper {
 
         //SQL-forespørgsel:
         String sql = """
-           SELECT o.order_id, o.created_at, o.status,
-                   c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
-                   c.phone_number AS customer_phonenumber, c.address AS customer_address,
-                   s.user_id AS seller_id, s.name AS seller_name
-           FROM orders o
-           JOIN users c      ON o.customer_id = c.user_id
-           LEFT JOIN users s ON o.seller_id = s.user_id
-           WHERE o.order_id = ?
-           """;
+                SELECT o.order_id, o.created_at, o.status,
+                       o.cost_price, o.sales_price, o.is_paid, o.seller_note,
+                       cp.carport_id, cp.length, cp.width, cp.height,
+                       c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+                       c.phone_number AS customer_phonenumber, c.address AS customer_address,
+                       s.user_id AS seller_id, s.name AS seller_name
+                FROM orders o
+                JOIN carport cp   ON o.carport_id = cp.carport_id
+                JOIN users c      ON o.customer_id = c.user_id
+                LEFT JOIN users s ON o.seller_id = s.user_id
+                WHERE o.order_id = ?
+                """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -228,17 +220,32 @@ public class OrderMapper {
                         seller = new Seller(sellerId, rs.getString("seller_name"), null, null, null, null);
                     }
 
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
 
+                    Double salesPrice = null;
+                    double rawSalesPrice = rs.getDouble("sales_price");
+                    if (!rs.wasNull()){
+                        salesPrice = rawSalesPrice;
+                    }
                     // Samler ordren med kunde og sælger.
-                    return new Order(
+                    Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            null,
+                            salesPrice,
                             OrderStatus.valueOf(rs.getString("status")),
-                            null,
+                            carport,
                             seller,
                             customer
                     );
+                    order.setCostPrice(rs.getDouble("cost_price"));
+                    order.setIsPaid(rs.getBoolean("is_paid"));
+                    order.setSellerNote(rs.getString("seller_note"));
+                    return order;
                 }
             }
         }catch (SQLException e){
