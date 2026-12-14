@@ -99,7 +99,7 @@ public class MaterialServiceIntegrationTest {
     }
 
 
-    // AC-4: kostpris og styklister beholder den gamle pris
+    // AC-4: kostpris og styklister beholder den gamle pris (unit price)
     @Test
     void oldPartsListKeepsOldPrice() throws Exception {
         materialService.updatePrice("1", "150.0");
@@ -108,7 +108,21 @@ public class MaterialServiceIntegrationTest {
              Statement stmt = connection.createStatement();
              ResultSet rs = stmt.executeQuery("SELECT unit_price FROM test.parts_list_line WHERE material_id = 1")) {
             rs.next();
-           assertEquals(100.0, rs.getDouble("unit_price"));
+            assertEquals(100.0, rs.getDouble("unit_price"));
+        }
+    }
+
+
+    // US-14: nye pris gemmes under price på material
+    @Test
+    void newPriceIsSaved() throws Exception {
+        materialService.updatePrice("1", "150");
+
+        try (Connection connection = connectionPool.getConnection();
+             Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT price FROM test.material WHERE material_id = 1")) {
+            rs.next();
+            assertEquals(150.0, rs.getDouble("price"));
         }
     }
 
