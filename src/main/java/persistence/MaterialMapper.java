@@ -66,20 +66,18 @@ public class MaterialMapper {
         };
     }
 
-    //Admin ændrer prisen på ét materiale (US-14). Gamle ordrer ændres ikke, de har deres egen pris
+    // US-14 - Admin ændrer prisen på et materiale. Gamle styklister har deres egen pris (unit_price)
     public void updatePrice(int materialId, double price) throws DatabaseException {
-        String sql = """
-              UPDATE material SET price = ? WHERE material_id = ?
-              """;
+        String sql = "UPDATE material SET price = ? WHERE material_id = ?";
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setInt(1, materialId);
-            ps.setDouble(2, price);
+            ps.setDouble(1, price);
+            ps.setInt(2, materialId);
 
-            int rowsAffected = ps.executeUpdate();   // antal rækker der blev ændret
-            if (rowsAffected == 0) {
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected == 0) { // intet materiale med det id
                 throw new DatabaseException("Materialet findes ikke", "id: " + materialId);
             }
 
@@ -88,6 +86,5 @@ public class MaterialMapper {
             throw new DatabaseException("Kunne ikke opdatere prisen", e.getMessage());
         }
     }
-
 
 }
