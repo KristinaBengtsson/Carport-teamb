@@ -91,7 +91,7 @@ public class OrderMapper {
                 SELECT order_id, created_at, status
                 FROM orders
                 WHERE customer_id = ?
-                AND <> 'CANCELLED'
+                AND status <> 'CANCELLED'
                 ORDER BY created_at DESC
                 """;
 
@@ -276,7 +276,7 @@ public class OrderMapper {
 
     // Henter ordrer, som endnu ikke har en sælger (ikke annulerede)
     public List<Order> getUnassignedOrders() throws DatabaseException {
-        return getOrders("o.seller_id IS NULL AND o.status <> 'CANCELLED", null);
+        return getOrders("o.seller_id IS NULL AND o.status <> 'CANCELLED'", null);
     }
 
     // Henter alle ordrer
@@ -294,6 +294,7 @@ public class OrderMapper {
                     o.order_id,
                     o.created_at,
                     o.status,
+                    o.is_paid,
                     o.sales_price AS total_price,
                 
                     customer.user_id AS customer_id,
@@ -387,7 +388,7 @@ public class OrderMapper {
                             seller,
                             customer
                     );
-
+                    order.setIsPaid(rs.getBoolean("is_paid"));
                     orders.add(order);
                 }
             }

@@ -23,7 +23,7 @@
                             order.status.name() == 'PENDING' ? 'Tilbud sendt' :
                             order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
                             order.status.name() == 'CANCELLED' ? 'Annulleret' :
-                            order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                            order.status.name() == 'COMPLETED' ? 'Betalt' :
                             order.status.name()}">Ny
             </span>
         </div>
@@ -86,8 +86,7 @@
                 <form method="post" th:action="@{/my-orders/{id}/accept(id=${order.orderId})}">
                     <button class="button primary" type="submit">Accepter</button>
                 </form>
-                <form method="post" th:action="@{/my-orders/{id}/reject(id=${order.orderId})}"
-                onsubmit="return confirm('Er du sikker på, at du vil afvise tilbuddet?')">
+                <form method="post" th:action="@{/my-orders/{id}/reject(id=${order.orderId})}">
                     <button class="button outline" type="submit">Afvis</button>
                 </form>
             </div>
