@@ -164,7 +164,7 @@ public class OrderService {
         offerResponseValidation(order.getStatus());
         return orderMapper.acceptOffer(orderId, customerId);
     }
-    //Kunden afviser tilbuddet: tjek at den har status PENDING og bed mapperen slette ordren og carporten.
+    //Kunden afviser tilbuddet: tjek at den har status PENDING og sæt status til CANCELLED.
     public boolean rejectOffer(int orderId, int customerId) throws DatabaseException{
         Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
         if(order == null){
