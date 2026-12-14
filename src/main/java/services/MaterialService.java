@@ -28,7 +28,7 @@ public class MaterialService {
     public void updatePrice(String materialIdInput, String priceInput) throws DatabaseException {
         int materialId = parseMaterialId(materialIdInput);
         double price = parsePrice(priceInput);
-        materialMapper.updatePrice(materialId, price);   // kun hvis valideringen gik igennem
+        materialMapper.updatePrice(materialId, price); // kun hvis valideringen gik igennem
     }
 
     // Validerer og parser prisen (static = kan testes uden DB)
@@ -39,7 +39,7 @@ public class MaterialService {
 
         double price;
         try {
-            price = Double.parseDouble(priceInput);
+            price =  Double.parseDouble(priceInput.trim().replace(",", "."));
         } catch (NumberFormatException e) {
             throw new IllegalUserDataException("Prisen skal være et tal");
         }
