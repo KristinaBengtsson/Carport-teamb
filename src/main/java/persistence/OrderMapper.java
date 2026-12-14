@@ -202,14 +202,6 @@ public class OrderMapper {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
 
-                    // Henter carportens mål
-                    Carport carport = new Carport(
-                            rs.getInt("carport_id"),
-                            rs.getInt("length"),
-                            rs.getInt("width"),
-                            rs.getInt("height")
-                    );
-
                     // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
                     // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
                     Customer customer = new Customer(
