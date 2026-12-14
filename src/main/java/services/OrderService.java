@@ -176,6 +176,7 @@ public class OrderService {
             return false;
         }
         offerValidation(order.getStatus(), salesPrice);
+        validateSalesPrice(order.getCostPrice(), salesPrice);
         return orderMapper.sendOffer(salesPrice, sellerNote, orderId, sellerId);
     }
 
