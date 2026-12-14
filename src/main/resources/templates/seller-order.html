@@ -125,46 +125,71 @@
 
         <aside class="price-calculation">
             <h2 th:text="${order.status.name() == 'PROCESSING' ?
-        'Prisberegning · Udkast, ikke sendt' : 'Prisberegning'}">
+            'Prisberegning · Udkast, ikke sendt' : 'Prisberegning'}">
                 Prisberegning
             </h2>
 
-            <!-- Formularen vises kun, mens sælgeren arbejder på tilbuddet -->
+            <!-- Redigerbar formular: kun når status er PROCESSING OG bruger er tilknyttet sælger eller admin -->
             <form method="post"
                   th:action="@{/seller-orders/{id}/sendOffer(id=${order.orderId})}"
-                  th:if="${order.status.name() == 'PROCESSING'}">
+                  th:if="${canEditPrice}">
 
                 <div class="price-grid">
                     <div>
                         <small>Kostpris ekskl. moms</small>
-                        <strong th:text="${#numbers.formatDecimal(partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                        <strong th:text="${#numbers.formatDecimal(costPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
                             0,00 kr.
                         </strong>
                     </div>
 
                     <label>
                         <small>Salgspris ekskl. moms</small>
-                        <input type="number" name="salesPrice" step="0.01" min="0.01" required>
+                        <input type="number" name="salesPrice" step="0.01"
+                               th:value="${order.totalPrice}" required>
+                        <small th:text="'Tilladt (20–40 %): '
+                        + ${#numbers.formatDecimal(minPrice, 1, 'POINT', 2, 'COMMA')} + ' – '
+                        + ${#numbers.formatDecimal(maxPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">
+                            Tilladt interval
+                        </small>
                     </label>
+
+                    <div>
+                        <small>Fortjeneste</small>
+                        <strong th:text="${#numbers.formatDecimal(profit, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                            0,00 kr.
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>Dækningsgrad</small>
+                        <strong th:text="${#numbers.formatDecimal(marginPercent, 1, 'POINT', 1, 'COMMA') + ' %'}">
+                            40,0 %
+                        </strong>
+                    </div>
                 </div>
 
-                <label>
-                <small>Note til kunden</small>
-                    <textarea name="sellerNote" rows="3"></textarea>
+                <label th:if="${canSendOffer}">
+                    <small>Note til kunden</small>
+                    <textarea name="sellerNote" rows="3" th:text="${order.sellerNote}"></textarea>
                 </label>
 
                 <div class="actions">
-                    <button class="button primary" type="submit">Send tilbud →</button>
+                    <button class="button outline" type="submit"
+                            th:formaction="@{/seller-orders/{id}/price(id=${order.orderId})}">
+                        Gem pris
+                    </button>
+                    <button class="button primary" type="submit" th:if="${canSendOffer}">
+                        Send tilbud →
+                    </button>
                 </div>
             </form>
 
-            <!-- Vises efter at sælgeren har sendt tilbuddet -->
-            <div th:if="${order.status.name() != 'PROCESSING'}">
-
+            <!-- Låst visning: når ordren ikke er under behandling, eller når en anden sælger kigger -->
+            <div th:if="${!canEditPrice}">
                 <div class="price-grid">
                     <div>
                         <small>Kostpris ekskl. moms</small>
-                        <strong th:text="${#numbers.formatDecimal(partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                        <strong th:text="${#numbers.formatDecimal(costPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
                             0,00 kr.
                         </strong>
                     </div>
@@ -172,8 +197,8 @@
                     <div>
                         <small>Salgspris ekskl. moms</small>
                         <strong th:text="${order.totalPrice != null ?
-                    #numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.' :
-                    'Ikke fastsat'}">
+                        #numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.' :
+                        'Ikke fastsat'}">
                             Ikke fastsat
                         </strong>
                     </div>
@@ -181,16 +206,16 @@
                     <div>
                         <small>Fortjeneste</small>
                         <strong th:if="${order.totalPrice != null}"
-                                th:text="${#numbers.formatDecimal(order.totalPrice - partsList.totalPrice, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
+                                th:text="${#numbers.formatDecimal(profit, 1, 'POINT', 2, 'COMMA') + ' kr.'}">
                             0,00 kr.
                         </strong>
                         <strong th:if="${order.totalPrice == null}">Afventer tilbud</strong>
                     </div>
 
                     <div>
-                        <small>Fortjenstmargen</small>
+                        <small>Dækningsgrad</small>
                         <strong th:if="${order.totalPrice != null and order.totalPrice > 0}"
-                                th:text="${#numbers.formatDecimal(((order.totalPrice - partsList.totalPrice) / order.totalPrice) * 100, 1, 'POINT', 1, 'COMMA') + ' %'}">
+                                th:text="${#numbers.formatDecimal(marginPercent, 1, 'POINT', 1, 'COMMA') + ' %'}">
                             0,0 %
                         </strong>
                         <strong th:if="${order.totalPrice == null or order.totalPrice <= 0}">
@@ -206,7 +231,13 @@
             </div>
 
             <small th:if="${order.status.name() == 'NEW'}">
-                Overtag ordren, før du sender tilbuddet til kunden.
+                Overtag ordren, før du kan justere prisen eller sende tilbuddet til kunden.
+            </small>
+            <small th:if="${order.status.name() == 'PROCESSING' and !canEditPrice}">
+                Kun den tilknyttede sælger eller admin kan ændre prisen.
+            </small>
+            <small th:if="${order.status.name() == 'PENDING' or order.status.name() == 'ACCEPTED' or order.status.name() == 'COMPLETED'}">
+                Tilbuddet er sendt — prisen er låst og kan ikke længere ændres.
             </small>
         </aside>
 
