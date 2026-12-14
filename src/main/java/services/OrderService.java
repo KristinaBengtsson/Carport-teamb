@@ -212,4 +212,18 @@ public class OrderService {
             throw new IllegalUserDataException("Salgsprisen skal have en avance mellem 20 % og 40 % (" + minText + " kr. - " + maxText + " kr.).");
         }
     }
+
+    // AC5 og AC6. kun sælger eller admin kan ændre pris og kun når status er processing
+    public boolean canEditPrice(Order order, User user) {
+        if (order == null || user == null) {
+            return false;
+        }
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            return false;
+        }
+        if (user.getUserType() == UserType.ADMIN) {
+            return true;
+        }
+        return order.getSeller() != null && order.getSeller().getUserId() == user.getUserId();
+    }
 }
