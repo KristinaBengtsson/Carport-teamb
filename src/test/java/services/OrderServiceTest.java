@@ -120,4 +120,20 @@ class OrderServiceTest {
         assertTrue(ex.getMessage().contains("2000,00"));
     }
 
+    @Test
+    void salesPriceAt40PercentMarginIsApproved() {
+        assertDoesNotThrow(() -> orderService.validateSalesPrice(1200.0, 2000.0));
+    }
+
+    @Test
+    void salesPriceAbove40PercentMarginIsRejected() {
+        assertThrows(IllegalUserDataException.class,
+                () -> orderService.validateSalesPrice(1200.0, 2000.01));
+    }
+
+    @Test
+    void marginPercentCalculationIsCorrect() {
+        assertEquals(20.0, orderService.calculateMarginPercent(1200.0, 1500.0), 0.01);
+        assertEquals(40.0, orderService.calculateMarginPercent(1200.0, 2000.0), 0.01);
+    }
 }
