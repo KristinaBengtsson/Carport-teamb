@@ -474,4 +474,24 @@ public class OrderMapper {
 
     }
 
+    // *** US8: Opdater/Juster salgspris
+    public boolean updateSalesPrice(int orderId, double salesPrice) throws DatabaseException {
+        String sql = """
+                UPDATE orders
+                SET sales_price = ?
+                WHERE order_id = ?
+                AND status = 'PROCESSING'
+                """;
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)){
+
+            ps.setDouble(1, salesPrice);
+            ps.setInt(2, orderId);
+
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke opdatere salgsprisen", e.getMessage());
+        }
+    }
 }
