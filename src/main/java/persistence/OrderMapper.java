@@ -476,34 +476,19 @@ public class OrderMapper {
 
     // --- US 10 : Afvis tilbud ---
     public boolean rejectOffer(int orderId, int customerId) throws DatabaseException {
-        String deleteOrdersql = """
-                DELETE FROM orders
+        String sql = """
+                UPDATE orders
+                SET status = 'CANCELLED'
                 WHERE order_id = ?
                 AND customer_id = ?
-                AND status = 'PENDING'
-                RETURNING carport_id""";
-        String deleteCarportSql = "DELETE FROM carport WHERE carport_id = ?";
-
+                AND status = 'PENDING'""";
         try (Connection connection = connectionPool.getConnection();
-             PreparedStatement ps = connection.prepareStatement(deleteOrdersql)) {
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, orderId);
             ps.setInt(2, customerId);
-            //executeQuery (ikke executeUpdate), fordi RETURNING giver en række tilbage
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next()) {
-                    //Ingen ordre slettet: forkert kunde eller status var ikke PENDING
-                    return false;
-                }
-                int carportId = rs.getInt("carport_id");
-
-                //Samme forbindelse, ny SQL: slet carporten
-                try (PreparedStatement ps2 = connection.prepareStatement(deleteCarportSql)) {
-                    ps2.setInt(1, carportId);
-                    ps2.executeUpdate();
-                }
-                return true;
-            }
-        } catch (SQLException e) {
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        }catch (SQLException e){
             throw new DatabaseException("Kunne ikke afvise tilbuddet", e.getMessage());
         }
     }

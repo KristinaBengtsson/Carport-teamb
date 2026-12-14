@@ -41,6 +41,10 @@ public class OrderController {
         //US9: send tilbud
         config.routes.post("/seller-orders/{id}/sendOffer", ctx -> sendOffer(ctx));
 
+        //US10: accepter / afvis tilbud
+        config.routes.post("/my-orders/{id}/accept", ctx -> acceptOffer(ctx));
+        config.routes.post("my-orders/{id}/reject", ctx -> rejectOffer(ctx));
+
         //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
 
@@ -226,6 +230,9 @@ public class OrderController {
         showSellerOrder(ctx);
 
     }
+
+    // --- US10: accepter / afvis tilbud
+
 
     // ---- US6: Sælgerens ordreoversigt ----
 
