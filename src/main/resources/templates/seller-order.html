@@ -43,6 +43,7 @@
 
         <!-- Fejlbesked, fx hvis ordren allerede er taget af en anden sælger -->
         <p class="danger" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+        <p class="notice green" th:if="${successMessage}" th:text="${successMessage}"></p>
         <div class="seller-info-grid">
             <!-- Kundens kontaktoplysninger -->
             <article><h2>Kundeoplysninger</h2>
