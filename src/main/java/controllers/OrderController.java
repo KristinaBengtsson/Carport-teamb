@@ -256,6 +256,37 @@ public class OrderController {
 
     }
 
+    // *** US8: justere salgspris ***
+    private void updateSalesPrice(Context ctx) throws DatabaseException {
+        if (!AccessController.requireRole(ctx, UserType.SELLER, UserType.ADMIN)) return;
+        User user = ctx.sessionAttribute("user");
+
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        try {
+            String rawPrice = ctx.formParam("salesPrice");
+            if (rawPrice == null || rawPrice.isBlank()) {
+                throw new NumberFormatException("Tom pris");
+            }
+            double salesPrice = Double.parseDouble(rawPrice.trim().replace(",", "."));
+            boolean updated = orderService.updateSalesPrice(orderId, user, salesPrice);
+            if (updated) {
+                ctx.attribute("successMessage", "Salgsprisen er opdateret.");
+            } else {
+                ctx.attribute("errorMessage", "Ordren blev ikke fundet eller kan ikke ændres.");
+            }
+        } catch (NumberFormatException e) {
+            ctx.attribute("errorMessage", "Skriv en salgspris som et tal.");
+        } catch (IllegalUserDataException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+
+        showSellerOrder(ctx);
+    }
+
     // ---- US6: Sælgerens ordreoversigt ----
 
     public void showAllOrders(Context ctx) throws DatabaseException {
