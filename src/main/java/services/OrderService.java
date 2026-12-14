@@ -4,10 +4,12 @@ import entities.orders.Carport;
 import entities.orders.Order;
 import entities.orders.PartsList;
 import entities.users.Customer;
+import entities.materials.Material;
 import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
+import persistence.MaterialMapper;
 import persistence.OrderMapper;
 import persistence.PartsListMapper;
 import java.time.LocalDateTime;
@@ -26,11 +28,13 @@ public class OrderService {
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
     private final PartsListMapper partsListMapper;
+    private final MaterialMapper materialMapper;
 
     public OrderService(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
         this.orderMapper = new OrderMapper(connectionPool);
         this.partsListMapper = new PartsListMapper(connectionPool);
+        this.materialMapper = new MaterialMapper(connectionPool);
     }
 
     //Carportens mål skal ligge inden for grænserne.
@@ -48,13 +52,36 @@ public class OrderService {
     }
 
     //Opretter en bestilling: gemmer carporten så den får et id, kobler carporten og kunde til orderen, gemmer ordren.
-    public Order createOrder(int length, int width, int height, Customer customer)throws DatabaseException{
+    public Order createOrder(int length, int width, int height, Customer customer) throws DatabaseException {
         Carport carport = new Carport(length, width, height);
-        orderMapper.createCarport(carport);
+
+        // 1. Hent materialer og beregn styklisten
+        List<Material> materials = materialMapper.getAllMaterials();
+        PartsList partsList;
+        try {
+            PartsListCalculator calculator = new PartsListCalculator(materials);
+            partsList = calculator.calculate(carport);
+        } catch (IllegalStateException e) {
+            throw new DatabaseException("Kunne ikke beregne materialer til carporten. Prøv igen senere.", e.getMessage());
+        }
+
+        carport.setPartsList(partsList);
+
+        // 2. Sæt kostpris og standard salgspris (40 % dækningsgrad -> kostpris / 0.60)
+        double costPrice = Math.round(partsList.getTotalPrice() * 100.0) / 100.0;
+        double defaultSalesPrice = Math.round((costPrice / 0.60) * 100.0) / 100.0;
+
         Order order = new Order(0, LocalDateTime.now(), OrderStatus.NEW);
         order.setCarport(carport);
         order.setCustomer(customer);
+        order.setCostPrice(costPrice);
+        order.setTotalPrice(defaultSalesPrice);
+
+        // 3. Gem carport, ordre og styklistelinjer i databasen
+        orderMapper.createCarport(carport);
         orderMapper.createOrder(order);
+        partsListMapper.createPartsListLines(carport.getCarportId(), partsList);
+
         return order;
     }
 
