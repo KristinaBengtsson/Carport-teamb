@@ -226,4 +226,24 @@ public class OrderService {
         }
         return order.getSeller() != null && order.getSeller().getUserId() == user.getUserId();
     }
+
+    // Gemmer ny salgspris efter tjek af status, adgang og 20-40 % avance
+    public boolean updateSalesPrice(int orderId, User user, double newSalesPrice) throws DatabaseException {
+        Order order = orderMapper.getOrderById(orderId);
+        if (order == null) {
+            return false;
+        }
+
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            throw new IllegalUserDataException("Prisen kan kun ændres, mens ordren er under behandling.");
+        }
+
+        if (!canEditPrice(order, user)) {
+            throw new IllegalUserDataException("Kun den tilknyttede sælger eller admin kan ændre prisen.");
+        }
+
+        validateSalesPrice(order.getCostPrice(), newSalesPrice);
+
+        return orderMapper.updateSalesPrice(orderId, round2(newSalesPrice));
+    }
 }
