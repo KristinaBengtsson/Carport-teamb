@@ -153,4 +153,24 @@ public class OrderService {
             throw new IllegalUserDataException("Du kan kun svare på et tilbud, når en sælger har sendt det");
         }
     }
+
+    // --- US 10: Accepterer tilbuddet
+    //Hent ordren (kun hvis den er kunden egen) tjek at den har status PENDING og bed mapperen sætte status til ACCEPTED
+    public boolean acceptOffer(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        offerResponseValidation(order.getStatus());
+        return orderMapper.acceptOffer(orderId, customerId);
+    }
+    //Kunden afviser tilbuddet: tjek at den har status PENDING og bed mapperen slette ordren og carporten.
+    public boolean rejectOffer(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        offerResponseValidation(order.getStatus());
+        return orderMapper.rejectOffer(orderId, customerId);
+    }
 }
