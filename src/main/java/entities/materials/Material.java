@@ -7,6 +7,7 @@ public abstract class Material {
     private int length;
     private int width;
     private int height;
+    private String description;
 
     public Material(int materialId, String type, double price, int length, int width, int height) {
         this.materialId = materialId;
@@ -63,5 +64,13 @@ public abstract class Material {
 
     public void setHeight(int height) {
         this.height = height;
+    }
+
+    public String getDescription(){
+        return description;
+    }
+
+    public void setDescription(String description){
+        this.description = description;
     }
 }
