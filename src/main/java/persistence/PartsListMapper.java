@@ -101,6 +101,8 @@ public class PartsListMapper {
             default -> throw new SQLException("Ukendt materialetype i databasen: " + type);
         };
 
+        material.setDescription(rs.getString("material_description"));
+        material.setUnit(rs.getString(("unit")));
         return material;
     }
 }
