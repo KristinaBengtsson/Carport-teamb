@@ -55,15 +55,16 @@ public class OrderMapper {
         }
         return carport;
     }
-
-    //Gem orderen
+    //Gem ordren i databasen
     public Order createOrder(Order order) throws DatabaseException {
-        String sql = "INSERT INTO orders (customer_id, carport_id) VALUES (?, ?)";
-        try (
-                Connection connection = connectionPool.getConnection();
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        String sql = "INSERT INTO orders (customer_id, carport_id, cost_price, sales_price) VALUES (?, ?, ?, ?)";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
             ps.setInt(1, order.getCustomer().getUserId());
             ps.setInt(2, order.getCarport().getCarportId());
+            ps.setDouble(3, order.getCostPrice());
+            ps.setDouble(4, order.getTotalPrice());
             ps.executeUpdate();
             //Henter det id som databasen lige har givet orderen
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -75,7 +76,7 @@ public class OrderMapper {
             }
         } catch (SQLException e) {
             logger.error(e.getMessage());
-            throw new DatabaseException("Orderen blev ikke gemt");
+            throw new DatabaseException("Ordren blev ikke gemt", e.getMessage());
         }
         return order;
     }
@@ -88,7 +89,7 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Find kundens ordrer og vis de nyeste først
         String sql = """
-                SELECT order_id, created_at, status
+                SELECT order_id, created_at, status, is_paid
                 FROM orders
                 WHERE customer_id = ?
                 AND status <> 'CANCELLED'
@@ -106,6 +107,7 @@ public class OrderMapper {
                             rs.getTimestamp("created_at").toLocalDateTime(),
                             OrderStatus.valueOf(rs.getString("status"))
                     );
+                    order.setIsPaid(rs.getBoolean("is_paid"));
                     orders.add(order);
                 }
             }
@@ -167,7 +169,7 @@ public class OrderMapper {
                     return order;
                 }
             }
-        } catch (SQLException e) {
+        }catch (SQLException e){
             throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
         }
         return null;
@@ -181,15 +183,20 @@ public class OrderMapper {
 
         //SQL-forespørgsel:
         String sql = """
-                SELECT o.order_id, o.created_at, o.status,
-                        c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
-                        c.phone_number AS customer_phonenumber, c.address AS customer_address,
-                        s.user_id AS seller_id, s.name AS seller_name
-                FROM orders o
-                JOIN users c      ON o.customer_id = c.user_id
-                LEFT JOIN users s ON o.seller_id = s.user_id
-                WHERE o.order_id = ?
-                """;
+           SELECT o.order_id, o.created_at, o.status,
+               c.user_id AS customer_id, c.name AS customer_name,
+               c.email AS customer_email,
+               c.phone_number AS customer_phonenumber,
+               c.address AS customer_address,
+               s.user_id AS seller_id, s.name AS seller_name,
+               cp.carport_id, cp.length, cp.width, cp.height,
+               o.is_paid, o.sales_price, o.cost_price, o.seller_note
+           FROM orders o
+           JOIN users c ON o.customer_id = c.user_id
+           LEFT JOIN users s ON o.seller_id = s.user_id
+           JOIN carport cp ON o.carport_id = cp.carport_id
+           WHERE o.order_id = ?
+           """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -198,6 +205,14 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
+
+                    // Henter carportens mål
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
 
                     // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
                     // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
@@ -219,19 +234,26 @@ public class OrderMapper {
                     }
 
 
-                    // Samler ordren med kunde og sælger.
-                    return new Order(
+                    // Opretter ordren med alle oplysninger
+                    Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            null,
+                            rs.getObject("sales_price") != null
+                                    ? rs.getDouble("sales_price") : null,
                             OrderStatus.valueOf(rs.getString("status")),
-                            null,
+                            carport,
                             seller,
                             customer
                     );
+
+                    order.setIsPaid(rs.getBoolean("is_paid"));
+                    order.setCostPrice(rs.getDouble("cost_price"));
+                    order.setSellerNote(rs.getString("seller_note"));
+
+                    return order;
                 }
             }
-        } catch (SQLException e) {
+        }catch (SQLException e){
             throw new DatabaseException("Kunne ikke hente ordren", e.getMessage());
         }
         return null;
@@ -452,7 +474,7 @@ public class OrderMapper {
 
             int rowsAffected = ps.executeUpdate();
             return rowsAffected == 1;
-        } catch (SQLException e) {
+        }catch (SQLException e){
             throw new DatabaseException("Kunne ikke sende et tilbud", e.getMessage());
         }
 

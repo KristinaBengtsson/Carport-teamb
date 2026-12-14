@@ -3,14 +3,26 @@ package entities.materials;
 public abstract class Material {
     private int materialId;
     private String type;
+    private String description;
     private double price;
     private int length;
     private int width;
     private int height;
 
+
     public Material(int materialId, String type, double price, int length, int width, int height) {
         this.materialId = materialId;
         this.type = type;
+        this.price = price;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+    }
+
+    public Material(int materialId, String type, String description, double price, int length, int width, int height) {
+        this.materialId = materialId;
+        this.type = type;
+        this.description = description;
         this.price = price;
         this.length = length;
         this.width = width;
@@ -64,4 +76,13 @@ public abstract class Material {
     public void setHeight(int height) {
         this.height = height;
     }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
 }

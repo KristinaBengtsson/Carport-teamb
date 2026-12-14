@@ -1,6 +1,7 @@
 package controllers;
 
 import entities.orders.Order;
+import entities.orders.PartsList;
 import entities.users.*;
 import enums.UserType;
 import exceptions.DatabaseException;
@@ -51,6 +52,9 @@ public class OrderController {
 
         //US11: annullere ordre
         config.routes.post("/my-orders/{id}/cancel", ctx -> cancelOrder(ctx));
+
+        //US13: se stykliste efter betaling
+        config.routes.get("/my-orders/{id}/materials-list", ctx -> showMaterialsList(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -163,8 +167,14 @@ public class OrderController {
             return;
         }
 
-        // Sender ordren og sælgerens navn videre til HTML-siden
+        // Henter styklisten til den pågældende carport
+        PartsList partsList = orderService.getPartsList(
+                order.getCarport().getCarportId()
+        );
+
+        // Sender ordren, styklisten og sælgerens navn videre til HTML-siden
         ctx.attribute("order", order);
+        ctx.attribute("partsList", partsList);
         ctx.attribute("sellerName", seller.getName());
 
         ctx.render("seller-order.html");
@@ -376,6 +386,44 @@ public class OrderController {
         }
 
         ctx.redirect("/my-orders/" + orderId);
+    }
+
+    // ---- US13: Se stykliste efter betaling ----
+    public void showMaterialsList(Context ctx) throws DatabaseException {
+
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+        Customer customer = ctx.sessionAttribute("user");
+
+        // Henter ordre-ID fra URL'en
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        Order order = orderService.getOrderByIdAndCustomerId(
+                orderId, customer.getUserId()
+        );
+
+        if (order == null) {
+            ctx.status(404).result("Ordren blev ikke fundet.");
+            return;
+        }
+
+        // Kontrollerer, at ordren er betalt
+        if (!order.getIsPaid()) {
+            ctx.status(403).contentType("text/plain; charset=UTF-8").result("Styklisten er først tilgængelig efter betaling.");
+            return;
+        }
+
+        // Henter styklisten til carporten
+        PartsList partsList = orderService.getPartsList(
+                order.getCarport().getCarportId()
+        );
+
+        // Sender oplysningerne videre til HTML-siden
+        ctx.attribute("order", order);
+        ctx.attribute("partsList", partsList);
+        ctx.attribute("customerName", customer.getName());
+
+        ctx.render("materials-list.html");
     }
 
 }

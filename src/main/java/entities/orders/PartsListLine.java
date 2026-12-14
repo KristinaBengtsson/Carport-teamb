@@ -8,15 +8,22 @@ public class PartsListLine {
     private Material material;
     private int quantity;
     private String description;
+    private String unit;
 
 
-    public PartsListLine(Material material, int quantity, String description){
-        this(0, material, quantity, description);
+    public PartsListLine(Material material, int quantity, String description) {
+        this(0, material, quantity, "stk", description);
     }
-    public PartsListLine(int partsListLineId, Material material, int quantity, String description){
+
+    public PartsListLine(int partsListLineId, Material material, int quantity, String description) {
+        this(partsListLineId, material, quantity, "stk", description);
+    }
+
+    public PartsListLine(int partsListLineId, Material material, int quantity, String unit, String description) {
         this.partsListLineId = partsListLineId;
         this.material = material;
         this.quantity = quantity;
+        this.unit = unit;
         this.description = description;
     }
 
@@ -36,6 +43,10 @@ public class PartsListLine {
         return description;
     }
 
+    public String getUnit() {
+        return unit;
+    }
+
     public void setPartsListLineId(int id){
         this.partsListLineId = id;
     }
@@ -50,6 +61,10 @@ public class PartsListLine {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
     }
 
     public double calculateLinePrice(){
