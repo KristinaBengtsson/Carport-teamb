@@ -98,8 +98,12 @@
                         <span th:text="${line.description}">Beskrivelse</span>
                     </td>
 
-                    <td th:text="${line.material.width + ' × ' + line.material.height + ' mm, ' + line.material.length + ' cm'}">
-                        100 × 100 mm, 300 cm
+                    <td>
+                        <span th:if="${line.material.width != 0 and line.material.height != 0}"
+                              th:text="${line.material.width + ' × ' + line.material.height + ' mm, '}">
+                            97 × 97 mm,
+                        </span>
+                        <span th:text="${line.material.length + ' cm'}">300 cm</span>
                     </td>
 
                     <td th:text="${line.quantity}">6</td>
