@@ -92,6 +92,21 @@
                 </form>
             </div>
         </aside>
+        <!-- tilbuddet er accepteret, kunden kan gå videre til betaling -->
+        <aside class="notice blue" th:if="${order.status.name() == 'ACCEPTED'}">
+            <h2>Du har accepteret tilbuddet</h2>
+            <p>Pris ekskl. moms:
+                <strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">19.996,00 kr.</strong>
+            </p>
+            <form method="post" th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
+                <button class="button primary" type="submit">Betal</button>
+            </form>
+        </aside>
+        <!-- Betalt: ordren er afsluttet -->
+        <aside class="notice blue" th:if="${order.status.name() == 'COMPLETED'}">
+            <h2>Tak for din betaling</h2>
+            <p>Din ordre er betalt og afsluttet.</p>
+        </aside>
 
         <!-- Annullering er kun mulig, hvis ordren ikke er betalt eller afsluttet -->
         <div th:if="${!order.isPaid and order.status.name() != 'CANCELLED'
