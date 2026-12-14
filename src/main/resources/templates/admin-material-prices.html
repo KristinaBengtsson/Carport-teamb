@@ -12,40 +12,64 @@
     <header class="site-header">
         <div class="service"><span>Kvalitetsmaterialer siden 1920</span><span>Personlig rådgivning　·　45 87 10 01　·　Find dit byggecenter</span></div>
         <nav class="nav">
-            <a class="logo" href="admin-orders.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+            <a class="logo" href="/admin-orders"><img src="/img/fog-logo.svg" alt="Fog"></a>
             <div class="menu-actions">
-                <a href="admin-orders.html">Overblik</a>
-                <a href="admin-orders.html">Alle ordrer</a>
-                <a class="active" href="admin-material-prices.html">Materialepriser</a>
+                <a href="/admin-orders">Overblik</a>
+                <a href="/admin-orders">Alle ordrer</a>
+                <a class="active" href="/admin-material-prices">Materialepriser</a>
                 <span>Administrator</span>
-                <a class="button outline" href="frontpage.html">Log ud</a>
+                <a class="button outline" href="/logout">Log ud</a>
             </div>
         </nav>
     </header>
     <main class="content admin-content">
         <p class="crumb">ADMINISTRATION　/　MATERIALEPRISER</p>
-        <div class="title-row"><h1>Materialepriser</h1><a class="button primary" href="admin-material-prices.html">Gem priser</a></div>
+
+        <!-- besked efter gem (fejl eller succes)-->
+        <p th:if="${message}" th:text="${message}"></p>
+        <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+       <!-- <div class="title-row"><h1>Materialepriser</h1><a class="button primary" href="/admin-material-prices">Gem priser</a></div> -->
+
+        <!-- Hver række har sin egen Gem -->
+        <div class="title-row"><h1>Materialepriser</h1></div>
         <p class="lead">Opdatér kostpriserne, der bruges til at beregne nye carporttilbud.</p>
+
         <aside class="admin-notice">Alle priser er ekskl. moms. Ændringer gælder nye beregninger og ændrer ikke allerede afsendte tilbud.</aside>
-        <form class="material-search" action="admin-material-prices.html">
+
+        <form class="material-search" action="/admin-material-prices">
             <label>Søg i materialer<input type="search" placeholder="Materialenavn eller varenr."></label>
-            <span>5 materialer　·　Senest opdateret 01.12.2026</span>
+            <!-- Tæller materialerne i listen -->
+            <span th:text="${#lists.size(materials)} + ' materialer'">5 materialer</span>
         </form>
-        <form action="admin-material-prices.html">
+
             <div class="table-scroll material-price-table">
                 <table>
-                    <thead><tr><th>Varenr.</th><th>Materiale</th><th>Længde</th><th>Enhed</th><th>Pris pr. enhed (kr.)</th><th>Opdateret</th></tr></thead>
+                    <!-- 5 kolonner, samme antal som <td> i rækken -->
+                    <thead><tr><th>Varenr.</th><th>Materiale</th><th>Længde</th><th>Enhed</th><th>Pris pr. enhed (kr.)</th></tr></thead>
                     <tbody>
-                    <tr><td>100101</td><td>Stolper, 97 × 97 mm</td><td>300 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="450,00" aria-label="Pris for Stolper, 97 × 97 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100102</td><td>Remme, 45 × 195 mm</td><td>780 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="1.250,00" aria-label="Pris for Remme, 45 × 195 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100103</td><td>Spær, 45 × 195 mm</td><td>600 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="580,00" aria-label="Pris for Spær, 45 × 195 mm"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100104</td><td>Tagplader, trapez</td><td>390 cm</td><td>stk.</td><td><label class="price-input"><input type="text" value="350,00" aria-label="Pris for Tagplader, trapez"><span>kr.</span></label></td><td>01.12.2026</td></tr>
-                    <tr><td>100105</td><td>Beslag og skruer</td><td>–</td><td>sæt</td><td><label class="price-input"><input type="text" value="796,00" aria-label="Pris for Beslag og skruer"><span>kr.</span></label></td><td>01.12.2026</td></tr>
+                    <!-- En række pr. materiale som kalder getters i Material-->
+                    <tr th:each="m : ${materials}">
+                        <td th:text="${m.materialId}">1</td>
+                        <td th:text="${m.description}">Beskrivelse</td>
+                        <td th:text="${m.length} + ' cm'">300 cm</td>
+                        <td>stk.</td>
+                       <!-- <td th:text="${m.price}">0.00</td> -->
+                        <!-- én lille form pr. række -->
+                        <td>
+                            <form method="post" action="/admin-material-prices/update">
+                                <input type="hidden" name="materialId" th:value="${m.materialId}">   <!-- hvilket materiale -->
+                                <input type="text" name="price" th:value="${m.price}">   <!-- nye pris -->
+                                <button type="submit">Gem</button>
+                            </form>
+                        </td>
+                    </tr>
                     </tbody>
                 </table>
+
             </div>
-            <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>
-        </form>
+          <!--  <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>-->
+
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
 </section>

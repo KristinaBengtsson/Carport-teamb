@@ -19,6 +19,16 @@ public abstract class Material {
         this.height = height;
     }
 
+    public Material(int materialId, String type, String description, double price, int length, int width, int height) {
+        this.materialId = materialId;
+        this.type = type;
+        this.description = description;
+        this.price = price;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+    }
+
     public int getMaterialId() {
         return materialId;
     }

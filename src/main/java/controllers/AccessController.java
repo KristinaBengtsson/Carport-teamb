@@ -9,6 +9,7 @@ public class AccessController {
 
     // UserType... allowed (varargs) betyder at man kan give én eller flere roller med.
     public static boolean requireRole(Context ctx, UserType... allowed) {
+        // Henter brugeren fra sessionen
         User user = ctx.sessionAttribute("user");
 
         // Login tjek: ikke logget ind -> til login-siden
