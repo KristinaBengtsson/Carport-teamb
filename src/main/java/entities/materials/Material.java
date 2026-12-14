@@ -8,6 +8,7 @@ public abstract class Material {
     private int width;
     private int height;
     private String description;
+    private String unit = "stk";
 
     public Material(int materialId, String type, double price, int length, int width, int height) {
         this.materialId = materialId;
@@ -72,5 +73,13 @@ public abstract class Material {
 
     public void setDescription(String description){
         this.description = description;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit){
+        this.unit = unit;
     }
 }

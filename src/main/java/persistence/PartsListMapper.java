@@ -48,8 +48,8 @@ public class PartsListMapper {
     // Styklisten til en carport, med de frosne priser. Bruges af sælger (US-8) og kunden efter betaling (US-13)
     public PartsList getPartsListByCarportId(int carportId) throws DatabaseException {
         String sql = """
-                    SELECT pl.parts_list_line_id, pl.quantity, pl.unit_price, pl.description,
-                           m.material_id, m.type, m.length, m.width, m.height
+                    SELECT pl.parts_list_line_id, pl.quantity, pl.unit_price, pl.unit, pl.description,
+                           m.material_id, m.type, m.description AS material_description, m.length, m.width, m.height
                     FROM parts_list_line pl
                     JOIN material m ON pl.material_id = m.material_id
                     WHERE pl.carport_id = ?
@@ -92,7 +92,7 @@ public class PartsListMapper {
         int width = rs.getInt("width");
         int height = rs.getInt("height");
 
-        return switch (type) {
+        Material material = switch (type) {
             case "post"         -> new Post(id, type, frozenPrice, length, width, height);
             case "beam"         -> new Beam(id, type, frozenPrice, length, width, height);
             case "rafter"       -> new Rafter(id, type, frozenPrice, length, width, height);
@@ -100,5 +100,7 @@ public class PartsListMapper {
             case "roof_panel"   -> new RoofPanel(id, type, frozenPrice, length, width, height);
             default -> throw new SQLException("Ukendt materialetype i databasen: " + type);
         };
+
+        return material;
     }
 }
