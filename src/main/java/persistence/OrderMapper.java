@@ -269,14 +269,14 @@ public class OrderMapper {
 
     // ---- US6: Sælgerens ordreoversigt ----
 
-    // Henter sælgerens egne ordrer
+    // Henter sælgerens egne ordrer (ikke annullerede)
     public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
-        return getOrders("o.seller_id = ?", sellerId);
+        return getOrders("o.seller_id = ? AND o.status <> 'CANCELLED'", sellerId);
     }
 
-    // Henter ordrer, som endnu ikke har en sælger
+    // Henter ordrer, som endnu ikke har en sælger (ikke annulerede)
     public List<Order> getUnassignedOrders() throws DatabaseException {
-        return getOrders("o.seller_id IS NULL", null);
+        return getOrders("o.seller_id IS NULL AND o.status <> 'CANCELLED", null);
     }
 
     // Henter alle ordrer
