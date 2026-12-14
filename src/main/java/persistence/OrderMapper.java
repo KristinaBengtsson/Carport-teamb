@@ -497,7 +497,7 @@ public class OrderMapper {
 
     // --- US 10 : Betal ---
     //Sætter status til COMPLETE (og is_paid = true)
-    public boolean patOrder(int orderId, int customerId) throws DatabaseException{
+    public boolean payOrder(int orderId, int customerId) throws DatabaseException{
         String sql= """
                 UPDATE orders
                 SET status = 'COMPLETED', is_paid = true

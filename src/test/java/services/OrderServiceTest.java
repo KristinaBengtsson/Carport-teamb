@@ -132,7 +132,7 @@ class OrderServiceTest {
 
     @Test
     void paymentCompletedRejected(){
-        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.COMPLETED));
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.COMPLETED));
     }
 
 }
