@@ -14,7 +14,7 @@
         <a th:href="@{/my-orders}">← Mine ordrer</a>
         <div class="title-row">
             <h1>
-                Ordre #<span th:text="${order.orderId}">1041</span>
+               Ordre #<span th:text="${order.orderId}">1041</span>
             </h1>
 
             <span class="status"
@@ -27,7 +27,7 @@
                             order.status.name()}">Ny
             </span>
         </div>
-
+        <p class="danger" th:if="${errorMessage}" th:text="${errorMessage}"></p>
         <p class="muted">
             Bestilt
             <span th:text="${#temporals.format(order.date, 'dd. MMMM yyyy')}">
@@ -81,6 +81,16 @@
                 Note fra din rådgiver:
                 <span th:text="${order.sellerNote}">Note</span>
             </p>
+        <!-- kunden svarer på tilbuddet. Vises kun når status er PENDING -->
+            <div class="actions">
+                <form method="post" th:action="@{/my-orders/{id}/accept(id=${order.orderId})}">
+                    <button class="button primary" type="submit">Accepter</button>
+                </form>
+                <form method="post" th:action="@{/my-orders/{id}/reject(id=${order.orderId})}"
+                onsubmit="return confirm('Er du sikker på, at du vil afvise tilbuddet?')">
+                    <button class="button outline" type="submit">Afvis</button>
+                </form>
+            </div>
         </aside>
 
         <!-- Annullering er kun mulig, hvis ordren ikke er betalt eller afsluttet -->
