@@ -45,7 +45,7 @@ public class OrderController {
         //US10: accepter / afvis tilbud
         config.routes.post("/my-orders/{id}/accept", ctx -> acceptOffer(ctx));
         config.routes.post("/my-orders/{id}/reject", ctx -> rejectOffer(ctx));
-        config.routes.post("my-orders/{id}/pay", ctx -> payOrder(ctx));
+        config.routes.post("/my-orders/{id}/pay", ctx -> payOrder(ctx));
 
         //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
@@ -304,8 +304,7 @@ public class OrderController {
         try{
             boolean paid = orderService.payOrder(orderId, customer.getUserId());
             if(paid){
-                ctx.attribute("successMessage", "Din ordre er annulleret.");
-                showMyOrders(ctx);
+                ctx.redirect("/my-orders/" + orderId);
                 return;
             }
             ctx.attribute("errorMessage", "Betalingen kunne ikke gennemføres.");
