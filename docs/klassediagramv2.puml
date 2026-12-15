@@ -173,14 +173,16 @@ SELLER
 ADMIN
 }
 
-Customer "1" -- "*" Order : places >
-Seller "0..1" -- "*" Order : handles >
+
 Order "1" *-- "1" Carport
 Carport "1" *-- "1" PartsList
 PartsList "1" *-- "*" PartsListLine
 PartsListLine "*" --> "1" Material
 
-Order -- OrderStatus
-UserType -- User
+Customer "1" -- "*" Order : places >
+Seller "0..1" -- "*" Order : handles >
+
+Order --> OrderStatus
+User --> UserType
 
 @enduml
