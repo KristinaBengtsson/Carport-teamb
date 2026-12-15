@@ -66,12 +66,12 @@ public class OrderMapper {
             ps.setDouble(3, order.getCostPrice());
             ps.setDouble(4, order.getTotalPrice());
             ps.executeUpdate();
-
+            //Henter det id som databasen lige har givet orderen
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
                     order.setOrderId(rs.getInt("order_id"));
                 } else {
-                    throw new DatabaseException("Ordren kunne ikke oprettes");
+                    throw new DatabaseException("Orderen kunne ikke oprettes");
                 }
             }
         } catch (SQLException e) {
@@ -121,13 +121,13 @@ public class OrderMapper {
 
         //SQL-forespørgsel: Henter både ordreoplysninger og carportens mål
         String sql = """
-            SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
-            c.carport_id, c.length, c.width, c.height
-            FROM orders o
-            JOIN carport c ON o.carport_id = c.carport_id
-            WHERE o.order_id = ?
-            AND o.customer_id = ?
-            """;
+                SELECT o.order_id, o.created_at, o.status, o.is_paid, o.sales_price, o.seller_note,
+                c.carport_id, c.length, c.width, c.height
+                FROM orders o
+                JOIN carport c ON o.carport_id = c.carport_id
+                WHERE o.order_id = ?
+                AND o.customer_id = ?
+                """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -160,8 +160,8 @@ public class OrderMapper {
                     // Henter betalingsstatus fra databasen
                     order.setIsPaid(rs.getBoolean("is_paid"));
                     order.setSellerNote(rs.getString("seller_note"));
-                    double price =rs.getDouble("sales_price");
-                    if (!rs.wasNull()){
+                    double price = rs.getDouble("sales_price");
+                    if (!rs.wasNull()) {
                         order.setTotalPrice(price);
                     }
                     return order;
@@ -262,12 +262,12 @@ public class OrderMapper {
 
         //SQL-forespørgsel:Sæt sælger og status PROCESSING - kun hvis ordren er NEW og uden sælger
         String sql = """
-            UPDATE orders
-            SET seller_id = ?, status = 'PROCESSING'
-            WHERE order_id = ?
-            AND seller_id IS NULL
-            AND status = 'NEW'
-            """;
+                UPDATE orders
+                SET seller_id = ?, status = 'PROCESSING'
+                WHERE order_id = ?
+                AND seller_id IS NULL
+                AND status = 'NEW'
+                """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -287,12 +287,12 @@ public class OrderMapper {
 
     // ---- US6: Sælgerens ordreoversigt ----
 
-    // Henter sælgerens egne ordrer
+    // Henter sælgerens egne ordrer (ikke annullerede)
     public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
         return getOrders("o.seller_id = ?", sellerId);
     }
 
-    // Henter ordrer, som endnu ikke har en sælger
+    // Henter ordrer, som endnu ikke har en sælger (ikke annulerede)
     public List<Order> getUnassignedOrders() throws DatabaseException {
         return getOrders("o.seller_id IS NULL", null);
     }
@@ -308,43 +308,44 @@ public class OrderMapper {
         List<Order> orders = new ArrayList<>();
 
         String sql = """
-        SELECT
-            o.order_id,
-            o.created_at,
-            o.status,
-            o.sales_price AS total_price,
-
-            customer.user_id AS customer_id,
-            customer.name AS customer_name,
-            customer.email AS customer_email,
-            customer.phone_number AS customer_phone,
-            customer.address AS customer_address,
-
-            seller.user_id AS seller_id,
-            seller.name AS seller_name,
-            seller.email AS seller_email,
-            seller.phone_number AS seller_phone,
-            seller.address AS seller_address,
-
-            c.carport_id,
-            c.length,
-            c.width,
-            c.height
-
-        FROM orders o
-
-        JOIN users customer
-            ON o.customer_id = customer.user_id
-
-        LEFT JOIN users seller
-            ON o.seller_id = seller.user_id
-
-        JOIN carport c
-            ON o.carport_id = c.carport_id
-
-        WHERE %s
-        ORDER BY o.created_at DESC
-        """.formatted(filter);
+                SELECT
+                    o.order_id,
+                    o.created_at,
+                    o.status,
+                    o.is_paid,
+                    o.sales_price AS total_price,
+                
+                    customer.user_id AS customer_id,
+                    customer.name AS customer_name,
+                    customer.email AS customer_email,
+                    customer.phone_number AS customer_phone,
+                    customer.address AS customer_address,
+                
+                    seller.user_id AS seller_id,
+                    seller.name AS seller_name,
+                    seller.email AS seller_email,
+                    seller.phone_number AS seller_phone,
+                    seller.address AS seller_address,
+                
+                    c.carport_id,
+                    c.length,
+                    c.width,
+                    c.height
+                
+                FROM orders o
+                
+                JOIN users customer
+                    ON o.customer_id = customer.user_id
+                
+                LEFT JOIN users seller
+                    ON o.seller_id = seller.user_id
+                
+                JOIN carport c
+                    ON o.carport_id = c.carport_id
+                
+                WHERE %s
+                ORDER BY o.created_at DESC
+                """.formatted(filter);
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -405,7 +406,7 @@ public class OrderMapper {
                             seller,
                             customer
                     );
-
+                    order.setIsPaid(rs.getBoolean("is_paid"));
                     orders.add(order);
                 }
             }
@@ -424,13 +425,13 @@ public class OrderMapper {
     public boolean cancelOrder(int orderId, int customerId) throws DatabaseException {
 
         String sql = """
-        UPDATE orders
-        SET status = 'CANCELLED'
-        WHERE order_id = ?
-        AND customer_id = ?
-        AND is_paid = FALSE
-        AND status IN ('NEW', 'PROCESSING', 'PENDING', 'ACCEPTED')
-        """;
+                UPDATE orders
+                SET status = 'CANCELLED'
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND is_paid = FALSE
+                AND status IN ('NEW', 'PROCESSING', 'PENDING', 'ACCEPTED')
+                """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -493,6 +494,63 @@ public class OrderMapper {
             return rowsAffected == 1;
         } catch (SQLException e) {
             throw new DatabaseException("Kunne ikke opdatere salgsprisen", e.getMessage());
+        }
+    }
+    // --- US 10 : Accepter tilbud ---
+    public boolean acceptOffer(int orderId, int customerId) throws DatabaseException {
+        String sql = """
+                UPDATE orders
+                SET status = 'ACCEPTED'
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'PENDING'""";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke acceptere tilbuddet", e.getMessage());
+        }
+    }
+
+    // --- US 10 : Afvis tilbud ---
+    public boolean rejectOffer(int orderId, int customerId) throws DatabaseException {
+        String sql = """
+                UPDATE orders
+                SET status = 'CANCELLED'
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'PENDING'""";
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        }catch (SQLException e){
+            throw new DatabaseException("Kunne ikke afvise tilbuddet", e.getMessage());
+        }
+    }
+
+    // --- US 10 : Betal ---
+    //Sætter status til COMPLETE (og is_paid = true)
+    public boolean payOrder(int orderId, int customerId) throws DatabaseException{
+        String sql= """
+                UPDATE orders
+                SET status = 'COMPLETED', is_paid = true
+                WHERE order_id = ?
+                AND customer_id = ?
+                AND status = 'ACCEPTED'""";
+        try(Connection connection = connectionPool.getConnection();
+        PreparedStatement ps = connection.prepareStatement(sql)){
+            ps.setInt(1, orderId);
+            ps.setInt(2, customerId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke gennemføre betalingen", e.getMessage());
         }
     }
 }

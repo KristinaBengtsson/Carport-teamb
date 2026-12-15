@@ -42,6 +42,11 @@ public class OrderController {
         //US9: send tilbud
         config.routes.post("/seller-orders/{id}/sendOffer", ctx -> sendOffer(ctx));
 
+        //US10: accepter / afvis tilbud
+        config.routes.post("/my-orders/{id}/accept", ctx -> acceptOffer(ctx));
+        config.routes.post("/my-orders/{id}/reject", ctx -> rejectOffer(ctx));
+        config.routes.post("/my-orders/{id}/pay", ctx -> payOrder(ctx));
+
         //US6: Sælgerens ordreoversigt
         config.routes.get("/seller/orders", ctx -> showAllOrders(ctx));
 
@@ -289,6 +294,81 @@ public class OrderController {
 
         showSellerOrder(ctx);
     }
+
+    // --- US10: accepter / afvis tilbud ---
+    private void acceptOffer(Context ctx) throws DatabaseException {
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+
+        Customer customer = ctx.sessionAttribute("user");
+
+        Integer orderId = parseOrderId(ctx);
+        if(orderId == null) return;
+
+        try{
+            //Kundnes id kommer fra sesssionen
+            boolean accepted = orderService.acceptOffer(orderId, customer.getUserId());
+            if (accepted) {
+                ctx.redirect("/my-orders/" + orderId);
+                return;
+            }
+            ctx.attribute("errorMessage", "Tilbuddet kunne ikke accepteres.");
+        }catch (IllegalUserDataException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+
+        //Viser ordresiden igen med fejlbeskeden
+        showOrder(ctx);
+    }
+
+    private void rejectOffer(Context ctx) throws DatabaseException{
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER))return;
+
+        Customer customer = ctx.sessionAttribute("user");
+
+        Integer orderId = parseOrderId(ctx);
+        if(orderId == null) return;
+
+        try{
+            boolean rejected = orderService.rejectOffer(orderId, customer.getUserId());
+            if (rejected){
+                //Ordren er nu CANCELLED og skjult for kundenm så vi viser "Mine ordrer" med en besked
+                ctx.attribute("successMessage", "Tilbuddet er afvist. Du er velkommen til at bestille en ny carport.");
+                showMyOrders(ctx);
+                return;
+            }
+            ctx.attribute("errorMessage", "Tilbuddet kunne ikke afvises.");
+        }catch(IllegalUserDataException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+        showOrder(ctx);
+    }
+
+    // --- US 10: Betal ---
+    private void payOrder(Context ctx) throws DatabaseException{
+        if(!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
+        Customer customer = ctx.sessionAttribute("user");
+        Integer orderId = parseOrderId(ctx);
+        if(orderId == null) return;
+
+        try{
+            boolean paid = orderService.payOrder(orderId, customer.getUserId());
+            if(paid){
+                ctx.redirect("/my-orders/" + orderId);
+                return;
+            }
+            ctx.attribute("errorMessage", "Betalingen kunne ikke gennemføres.");
+        }catch (IllegalUserDataException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+        showOrder(ctx);
+    }
+
 
     // ---- US6: Sælgerens ordreoversigt ----
 

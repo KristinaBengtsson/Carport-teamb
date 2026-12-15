@@ -136,4 +136,37 @@ class OrderServiceTest {
         assertEquals(20.0, orderService.calculateMarginPercent(1200.0, 1500.0), 0.01);
         assertEquals(40.0, orderService.calculateMarginPercent(1200.0, 2000.0), 0.01);
     }
+
+    // Tests af accept/afvis tilbud
+    @Test
+    void statusProcessingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.PROCESSING));
+    }
+
+    @Test
+    void statusPendingApproved(){
+        assertDoesNotThrow(()-> orderService.offerResponseValidation(OrderStatus.PENDING));
+    }
+
+    @Test
+    void statusAcceptedRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.ACCEPTED));
+    }
+
+    //Test af betaling
+    @Test
+    void paymentPendingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.PENDING));
+    }
+
+    @Test
+    void paymentAcceptedApproved(){
+        assertDoesNotThrow(()-> orderService.paymentValidation(OrderStatus.ACCEPTED));
+    }
+
+    @Test
+    void paymentCompletedRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.COMPLETED));
+    }
+
 }

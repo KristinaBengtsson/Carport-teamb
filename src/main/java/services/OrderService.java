@@ -247,4 +247,46 @@ public class OrderService {
 
         return orderMapper.updateSalesPrice(orderId, round2(newSalesPrice));
     }
+    // --- US 10 : Accepter/afvis tilbud
+    public void offerResponseValidation(OrderStatus status){
+        if(status != OrderStatus.PENDING){
+            throw new IllegalUserDataException("Du kan kun svare på et tilbud, når en sælger har sendt det");
+        }
+    }
+
+    // --- US 10: Accepterer tilbuddet
+    //Hent ordren (kun hvis den er kunden egen) tjek at den har status PENDING og bed mapperen sætte status til ACCEPTED
+    public boolean acceptOffer(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        offerResponseValidation(order.getStatus());
+        return orderMapper.acceptOffer(orderId, customerId);
+    }
+    //Kunden afviser tilbuddet: tjek at den har status PENDING og sæt status til CANCELLED.
+    public boolean rejectOffer(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        offerResponseValidation(order.getStatus());
+        return orderMapper.rejectOffer(orderId, customerId);
+    }
+    //Kunden må kun betale, når tilbuddet er accepteret (ACCEPTED)
+    public void paymentValidation(OrderStatus status){
+        if(status != OrderStatus.ACCEPTED){
+            throw new IllegalUserDataException("Du kan kun betale, når du har accepteret tilbuddet");
+        }
+    }
+    //Kunden betaler: hent ordren, tjek reglen, bed mapperen sætte status COMPLETED
+    public boolean payOrder(int orderId, int customerId) throws DatabaseException{
+        Order order = orderMapper.getOrderByIdAndCustomerId(orderId, customerId);
+        if(order == null){
+            return false;
+        }
+        paymentValidation(order.getStatus());
+        return orderMapper.payOrder(orderId, customerId);
+    }
+
 }
