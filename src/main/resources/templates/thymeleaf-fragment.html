@@ -28,7 +28,7 @@
 <!-- Header Customer: kunde der er logget ind (my-orders, order, order-carport, order-confirmation, qoute, payment, materials-list) -->
 <header th:fragment="header-customer" class="site-header private-header">
     <div th:replace="~{thymeleaf-fragment :: service}"></div>
-    <nav class="nav"><a class="logo" href="/frontpage.html"><img src="/img/fog-logo.svg" alt="Fog"></a>
+    <nav class="nav"><a class="logo" href="/frontpage"><img src="/img/fog-logo.svg" alt="Fog"></a>
         <div class="menu-actions">
             <a href="/my-orders">Mine ordrer</a>
             <span>Hej <span th:text="${session.user.name}"></span></span>
@@ -42,10 +42,10 @@
 <header th:fragment="header-seller" class="site-header">
     <div th:replace="~{thymeleaf-fragment :: service}"></div>
     <nav class="nav">
-        <a class="logo" href="/seller"><img src="/img/fog-logo.svg" alt="Fog"></a>
+        <a class="logo" href="/seller/orders"><img src="/img/fog-logo.svg" alt="Fog"></a>
         <div class="menu-actions">
-            <a class="active" href="/seller">Ordreoversigt</a>
-            <a href="/seller">Mine ordrer</a>
+            <a class="active" href="/seller/orders">Ordreoversigt</a>
+            <a href="/seller/orders">Mine ordrer</a>
             <span>Sælger · <span th:text="${session.user.name}"></span></span>
             <a class="button outline" href="/logout">Log ud</a>
         </div>
@@ -55,7 +55,7 @@
 
 <!-- Header Admin, admin (admin-orders) -->
 <header th:fragment="header-admin" class="site-header">
-    <<div th:replace="~{thymeleaf-fragment :: service}"></div>
+    <div th:replace="~{thymeleaf-fragment :: service}"></div>
     <nav class="nav">
         <a class="logo" href="/admin-orders"><img src="/img/fog-logo.svg" alt="Fog"></a>
         <div class="menu-actions">
