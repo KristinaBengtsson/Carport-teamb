@@ -92,7 +92,6 @@ public class OrderMapper {
                 SELECT order_id, created_at, status, is_paid
                 FROM orders
                 WHERE customer_id = ?
-                AND status <> 'CANCELLED'
                 ORDER BY created_at DESC
                 """;
 
@@ -128,7 +127,6 @@ public class OrderMapper {
                 JOIN carport c ON o.carport_id = c.carport_id
                 WHERE o.order_id = ?
                 AND o.customer_id = ?
-                AND o.status <> 'CANCELLED'
                 """;
 
         try (Connection connection = connectionPool.getConnection();
@@ -293,12 +291,12 @@ public class OrderMapper {
 
     // Henter sælgerens egne ordrer (ikke annullerede)
     public List<Order> getOrdersBySellerId(int sellerId) throws DatabaseException {
-        return getOrders("o.seller_id = ? AND o.status <> 'CANCELLED'", sellerId);
+        return getOrders("o.seller_id = ?", sellerId);
     }
 
     // Henter ordrer, som endnu ikke har en sælger (ikke annulerede)
     public List<Order> getUnassignedOrders() throws DatabaseException {
-        return getOrders("o.seller_id IS NULL AND o.status <> 'CANCELLED'", null);
+        return getOrders("o.seller_id IS NULL", null);
     }
 
     // Henter alle ordrer

@@ -304,7 +304,8 @@ public class OrderController {
         try{
             boolean paid = orderService.payOrder(orderId, customer.getUserId());
             if(paid){
-                ctx.redirect("/my-orders/" + orderId);
+                ctx.attribute("successMessage", "Din ordre er annulleret.");
+                showMyOrders(ctx);
                 return;
             }
             ctx.attribute("errorMessage", "Betalingen kunne ikke gennemføres.");
