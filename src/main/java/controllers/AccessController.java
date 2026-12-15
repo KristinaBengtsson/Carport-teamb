@@ -14,7 +14,7 @@ public class AccessController {
 
         // Login tjek: ikke logget ind -> til login-siden
         if (user == null) {
-            ctx.redirect("/login.html");
+            ctx.redirect("/login");
             return false;
         }
 

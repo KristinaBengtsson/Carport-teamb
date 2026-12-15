@@ -1,6 +1,7 @@
 package controllers;
 
 import entities.users.User;
+import enums.UserType;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
@@ -20,7 +21,7 @@ public class UserController {
 
 public void setRoutes(JavalinConfig config){
     config.routes.get("/", ctx -> ctx.render("frontpage.html"));
-    config.routes.get("/frontpage.html", ctx -> ctx.render("frontpage.html"));
+    config.routes.get("/frontpage", ctx -> ctx.render("frontpage.html"));
 
     // US-2:
     config.routes.get("/sign-up", ctx -> ctx.render("sign-up.html"));
@@ -76,10 +77,11 @@ public void setRoutes(JavalinConfig config){
         }
     }
 
+
     public void logout(Context ctx){
         // Afslutter hele sessionen, så intet fra brugeren er tilbage (også session-id'et)
         ctx.req().getSession().invalidate();
-        ctx.redirect("/frontpage.html");
+        ctx.redirect("/frontpage");
     }
 
 

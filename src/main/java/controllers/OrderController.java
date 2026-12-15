@@ -64,6 +64,7 @@ public class OrderController {
 
     //Viser bestillingsformularen
     public void renderOrderCarport(Context ctx){
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
         ctx.render("order-carport.html");
     }
 
