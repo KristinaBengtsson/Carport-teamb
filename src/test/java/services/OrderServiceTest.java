@@ -102,4 +102,37 @@ class OrderServiceTest {
     void priceBelowMin(){
         assertThrows(IllegalUserDataException.class, ()-> orderService.offerValidation(OrderStatus.PROCESSING, -1));
     }
+
+    // Tests af accept/afvis tilbud
+    @Test
+    void statusProcessingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.PROCESSING));
+    }
+
+    @Test
+    void statusPendingApproved(){
+        assertDoesNotThrow(()-> orderService.offerResponseValidation(OrderStatus.PENDING));
+    }
+
+    @Test
+    void statusAcceptedRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.offerResponseValidation(OrderStatus.ACCEPTED));
+    }
+
+    //Test af betaling
+    @Test
+    void paymentPendingRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.PENDING));
+    }
+
+    @Test
+    void paymentAcceptedApproved(){
+        assertDoesNotThrow(()-> orderService.paymentValidation(OrderStatus.ACCEPTED));
+    }
+
+    @Test
+    void paymentCompletedRejected(){
+        assertThrows(IllegalUserDataException.class, ()-> orderService.paymentValidation(OrderStatus.COMPLETED));
+    }
+
 }

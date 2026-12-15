@@ -22,6 +22,9 @@
             </div>
             <a class="button primary" href="order-carport.html">Bestil carport　→</a>
         </div>
+        <!-- Besked efter kunden har afvist et tilbud -->
+        <p class="notice blue" th:if="${successMessage}" th:text="${successMessage}"></p>
+
         <aside class="profile">
             <h3>Min profil</h3>
             <p>
@@ -65,7 +68,7 @@
                 order.status.name() == 'PENDING' ? 'Afventer tilbud' :
                 order.status.name() == 'CANCELLED' ? 'Annulleret' :
                 order.status.name() == 'ACCEPTED' ? 'Tilbud accepteret' :
-                order.status.name() == 'COMPLETED' ? 'Afsluttet' :
+                order.status.name() == 'COMPLETED' ? 'Betalt' :
                 'Ukendt status'}">Ny ordre
                 </span>
             </div>
