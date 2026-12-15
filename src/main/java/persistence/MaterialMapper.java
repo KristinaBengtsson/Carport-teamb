@@ -24,7 +24,7 @@ public class MaterialMapper {
     //Alle materialer sorteret efter type og længde. Bruges af PartsListCalculator (US-5) og admin (US-14)
     public List<Material> getAllMaterials() throws DatabaseException {
         String sql = """
-                SELECT material_id, type, description, price, length, width, height
+                SELECT material_id, type, description, price, unit, length, width, height
                 FROM material
                 ORDER BY type, length
                 """;
@@ -56,7 +56,7 @@ public class MaterialMapper {
         int width = rs.getInt("width");   // NULL i DB (fx tagplader) bliver automatisk til 0
         int height = rs.getInt("height");
 
-        return switch (type) {
+        Material material = switch (type) {
             case "post"         -> new Post(id, type, description, price, length, width, height);
             case "beam"         -> new Beam(id, type, description, price, length, width, height);
             case "rafter"       -> new Rafter(id, type, description, price, length, width, height);
@@ -64,6 +64,8 @@ public class MaterialMapper {
             case "roof_panel"   -> new RoofPanel(id, type, description, price, length, width, height);
             default -> throw new SQLException("Ukendt materialetype i databasen: " + type);
         };
+        material.setUnit(rs.getString("unit"));
+        return material;
     }
 
     // US-14 - Admin ændrer prisen på et materiale. Gamle styklister har deres egen pris (unit_price)

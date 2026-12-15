@@ -5,7 +5,9 @@ import entities.orders.Order;
 import entities.orders.PartsList;
 import entities.users.Customer;
 import entities.materials.Material;
+import entities.users.User;
 import enums.OrderStatus;
+import enums.UserType;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import persistence.ConnectionPool;
@@ -14,6 +16,7 @@ import persistence.OrderMapper;
 import persistence.PartsListMapper;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 public class OrderService {
 
@@ -24,6 +27,8 @@ public class OrderService {
     private static final int MAX_HEIGHT = 250;
     private static final int MIN_LENGTH = 240;
     private static final int MAX_LENGTH = 780;
+    private static final double MIN_MARGIN = 0.20;
+    private static final double MAX_MARGIN = 0.40;
 
     private final ConnectionPool connectionPool;
     private final OrderMapper orderMapper;
@@ -171,9 +176,77 @@ public class OrderService {
             return false;
         }
         offerValidation(order.getStatus(), salesPrice);
+        validateSalesPrice(order.getCostPrice(), salesPrice);
         return orderMapper.sendOffer(salesPrice, sellerNote, orderId, sellerId);
     }
 
+    private double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
+    }
+
+    //Dækningsgrad
+    public double calculateMinSalesPrice(double costPrice) {
+        return round2(costPrice / (1.0 - MIN_MARGIN)); // 20 % -> costPrice / 0.80
+    }
+
+    public double calculateMaxSalesPrice(double costPrice) {
+        return round2(costPrice / (1.0 - MAX_MARGIN)); // 40 % -> costPrice / 0.60
+    }
+
+    public double calculateMarginPercent(double costPrice, double salesPrice) {
+        if (salesPrice <= 0) {
+            return 0.0;
+        }
+        return round2(((salesPrice - costPrice) / salesPrice) * 100.0);
+    }
+
+    public void validateSalesPrice(double costPrice, double salesPrice){
+        if (costPrice <= 0) {
+            throw new IllegalUserDataException("Kostprisen skal være større end 0 kr.");
+        }
+        double minPrice = calculateMinSalesPrice(costPrice);
+        double maxPrice = calculateMaxSalesPrice(costPrice);
+
+        if (salesPrice < minPrice || salesPrice > maxPrice) {
+            String minText = String.format(Locale.forLanguageTag("da-DK"), "%.2f", minPrice);
+            String maxText = String.format(Locale.forLanguageTag("da-DK"), "%.2f", maxPrice);
+            throw new IllegalUserDataException("Salgsprisen skal have en avance mellem 20 % og 40 % (" + minText + " kr. - " + maxText + " kr.).");
+        }
+    }
+
+    // AC5 og AC6. kun sælger eller admin kan ændre pris og kun når status er processing
+    public boolean canEditPrice(Order order, User user) {
+        if (order == null || user == null) {
+            return false;
+        }
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            return false;
+        }
+        if (user.getUserType() == UserType.ADMIN) {
+            return true;
+        }
+        return order.getSeller() != null && order.getSeller().getUserId() == user.getUserId();
+    }
+
+    // Gemmer ny salgspris efter tjek af status, adgang og 20-40 % avance
+    public boolean updateSalesPrice(int orderId, User user, double newSalesPrice) throws DatabaseException {
+        Order order = orderMapper.getOrderById(orderId);
+        if (order == null) {
+            return false;
+        }
+
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            throw new IllegalUserDataException("Prisen kan kun ændres, mens ordren er under behandling.");
+        }
+
+        if (!canEditPrice(order, user)) {
+            throw new IllegalUserDataException("Kun den tilknyttede sælger eller admin kan ændre prisen.");
+        }
+
+        validateSalesPrice(order.getCostPrice(), newSalesPrice);
+
+        return orderMapper.updateSalesPrice(orderId, round2(newSalesPrice));
+    }
     // --- US 10 : Accepter/afvis tilbud
     public void offerResponseValidation(OrderStatus status){
         if(status != OrderStatus.PENDING){

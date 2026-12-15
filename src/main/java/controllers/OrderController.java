@@ -4,6 +4,7 @@ import entities.orders.Order;
 import entities.orders.PartsList;
 import entities.users.*;
 import enums.UserType;
+import enums.OrderStatus;
 import exceptions.DatabaseException;
 import exceptions.IllegalUserDataException;
 import io.javalin.config.JavalinConfig;
@@ -11,7 +12,6 @@ import io.javalin.http.Context;
 import persistence.ConnectionPool;
 import persistence.OrderMapper;
 import services.OrderService;
-
 import java.util.List;
 
 public class OrderController {
@@ -55,6 +55,9 @@ public class OrderController {
 
         //US13: se stykliste efter betaling
         config.routes.get("/my-orders/{id}/materials-list", ctx -> showMaterialsList(ctx));
+
+        //US8: justere salgspris
+        config.routes.post("/seller-orders/{id}/price", ctx -> updateSalesPrice(ctx));
     }
 
     // ---- US1 : bestil carport ----
@@ -151,9 +154,9 @@ public class OrderController {
 
     // ---- US7: tage ordre og se kundens oplysninger ----
     private void showSellerOrder (Context ctx) throws DatabaseException {
-        if (!AccessController.requireRole(ctx, UserType.SELLER)) return;
+        if (!AccessController.requireRole(ctx, UserType.SELLER, UserType.ADMIN)) return;
 
-        Seller seller = ctx.sessionAttribute("user");
+        User user = ctx.sessionAttribute("user");
 
         // bruger hjælpemetoden til at parse order-id'et
         Integer orderId = parseOrderId(ctx);
@@ -172,10 +175,29 @@ public class OrderController {
                 order.getCarport().getCarportId()
         );
 
-        // Sender ordren, styklisten og sælgerens navn videre til HTML-siden
+        // US-8: Beregn tal til prisoversigten
+        double costPrice = order.getCostPrice() > 0 ? order.getCostPrice() : partsList.getTotalPrice();
+        double currentSalesPrice = order.getTotalPrice() != null ? order.getTotalPrice() : 0.0;
+        double profit = currentSalesPrice - costPrice;
+        double marginPercent = orderService.calculateMarginPercent(costPrice, currentSalesPrice);
+        double minPrice = orderService.calculateMinSalesPrice(costPrice);
+        double maxPrice = orderService.calculateMaxSalesPrice(costPrice);
+
+        boolean canEditPrice = orderService.canEditPrice(order, user);
+        boolean canSendOffer = order.getStatus() == OrderStatus.PROCESSING
+                && order.getSeller() != null
+                && order.getSeller().getUserId() == user.getUserId();
+
         ctx.attribute("order", order);
         ctx.attribute("partsList", partsList);
-        ctx.attribute("sellerName", seller.getName());
+        ctx.attribute("sellerName", user.getName());
+        ctx.attribute("costPrice", costPrice);
+        ctx.attribute("profit", profit);
+        ctx.attribute("marginPercent", marginPercent);
+        ctx.attribute("minPrice", minPrice);
+        ctx.attribute("maxPrice", maxPrice);
+        ctx.attribute("canEditPrice", canEditPrice);
+        ctx.attribute("canSendOffer", canSendOffer);
 
         ctx.render("seller-order.html");
     }
@@ -240,6 +262,37 @@ public class OrderController {
         //Viser ordresiden igen med en fejbesked
         showSellerOrder(ctx);
 
+    }
+
+    // *** US8: justere salgspris ***
+    private void updateSalesPrice(Context ctx) throws DatabaseException {
+        if (!AccessController.requireRole(ctx, UserType.SELLER, UserType.ADMIN)) return;
+        User user = ctx.sessionAttribute("user");
+
+        Integer orderId = parseOrderId(ctx);
+        if (orderId == null) return;
+
+        try {
+            String rawPrice = ctx.formParam("salesPrice");
+            if (rawPrice == null || rawPrice.isBlank()) {
+                throw new NumberFormatException("Tom pris");
+            }
+            double salesPrice = Double.parseDouble(rawPrice.trim().replace(",", "."));
+            boolean updated = orderService.updateSalesPrice(orderId, user, salesPrice);
+            if (updated) {
+                ctx.attribute("successMessage", "Salgsprisen er opdateret.");
+            } else {
+                ctx.attribute("errorMessage", "Ordren blev ikke fundet eller kan ikke ændres.");
+            }
+        } catch (NumberFormatException e) {
+            ctx.attribute("errorMessage", "Skriv en salgspris som et tal.");
+        } catch (IllegalUserDataException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+        }
+
+        showSellerOrder(ctx);
     }
 
     // --- US10: accepter / afvis tilbud ---

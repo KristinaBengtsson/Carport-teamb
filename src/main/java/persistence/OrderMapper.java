@@ -181,20 +181,18 @@ public class OrderMapper {
 
         //SQL-forespørgsel:
         String sql = """
-           SELECT o.order_id, o.created_at, o.status,
-               c.user_id AS customer_id, c.name AS customer_name,
-               c.email AS customer_email,
-               c.phone_number AS customer_phonenumber,
-               c.address AS customer_address,
-               s.user_id AS seller_id, s.name AS seller_name,
-               cp.carport_id, cp.length, cp.width, cp.height,
-               o.is_paid, o.sales_price, o.cost_price, o.seller_note
-           FROM orders o
-           JOIN users c ON o.customer_id = c.user_id
-           LEFT JOIN users s ON o.seller_id = s.user_id
-           JOIN carport cp ON o.carport_id = cp.carport_id
-           WHERE o.order_id = ?
-           """;
+                SELECT o.order_id, o.created_at, o.status,
+                       o.cost_price, o.sales_price, o.is_paid, o.seller_note,
+                       cp.carport_id, cp.length, cp.width, cp.height,
+                       c.user_id AS customer_id, c.name AS customer_name, c.email AS customer_email,
+                       c.phone_number AS customer_phonenumber, c.address AS customer_address,
+                       s.user_id AS seller_id, s.name AS seller_name
+                FROM orders o
+                JOIN carport cp   ON o.carport_id = cp.carport_id
+                JOIN users c      ON o.customer_id = c.user_id
+                LEFT JOIN users s ON o.seller_id = s.user_id
+                WHERE o.order_id = ?
+                """;
 
         try (Connection connection = connectionPool.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -203,14 +201,6 @@ public class OrderMapper {
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-
-                    // Henter carportens mål
-                    Carport carport = new Carport(
-                            rs.getInt("carport_id"),
-                            rs.getInt("length"),
-                            rs.getInt("width"),
-                            rs.getInt("height")
-                    );
 
                     // Opretter kunden med kontaktoplysningerne, som sælgeren skal se.
                     // Sætter password til null fordi det ikke skal bruges og aldrig skal ud af databasen
@@ -231,23 +221,31 @@ public class OrderMapper {
                         seller = new Seller(sellerId, rs.getString("seller_name"), null, null, null, null);
                     }
 
+                    Carport carport = new Carport(
+                            rs.getInt("carport_id"),
+                            rs.getInt("length"),
+                            rs.getInt("width"),
+                            rs.getInt("height")
+                    );
 
-                    // Opretter ordren med alle oplysninger
+                    Double salesPrice = null;
+                    double rawSalesPrice = rs.getDouble("sales_price");
+                    if (!rs.wasNull()){
+                        salesPrice = rawSalesPrice;
+                    }
+                    // Samler ordren med kunde og sælger.
                     Order order = new Order(
                             rs.getInt("order_id"),
                             rs.getTimestamp("created_at").toLocalDateTime(),
-                            rs.getObject("sales_price") != null
-                                    ? rs.getDouble("sales_price") : null,
+                            salesPrice,
                             OrderStatus.valueOf(rs.getString("status")),
                             carport,
                             seller,
                             customer
                     );
-
-                    order.setIsPaid(rs.getBoolean("is_paid"));
                     order.setCostPrice(rs.getDouble("cost_price"));
+                    order.setIsPaid(rs.getBoolean("is_paid"));
                     order.setSellerNote(rs.getString("seller_note"));
-
                     return order;
                 }
             }
@@ -478,6 +476,26 @@ public class OrderMapper {
 
     }
 
+    // *** US8: Opdater/Juster salgspris
+    public boolean updateSalesPrice(int orderId, double salesPrice) throws DatabaseException {
+        String sql = """
+                UPDATE orders
+                SET sales_price = ?
+                WHERE order_id = ?
+                AND status = 'PROCESSING'
+                """;
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)){
+
+            ps.setDouble(1, salesPrice);
+            ps.setInt(2, orderId);
+
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke opdatere salgsprisen", e.getMessage());
+        }
+    }
     // --- US 10 : Accepter tilbud ---
     public boolean acceptOffer(int orderId, int customerId) throws DatabaseException {
         String sql = """

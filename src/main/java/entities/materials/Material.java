@@ -3,12 +3,12 @@ package entities.materials;
 public abstract class Material {
     private int materialId;
     private String type;
-    private String description;
     private double price;
     private int length;
     private int width;
     private int height;
-
+    private String description;
+    private String unit = "stk";
 
     public Material(int materialId, String type, double price, int length, int width, int height) {
         this.materialId = materialId;
@@ -77,12 +77,19 @@ public abstract class Material {
         this.height = height;
     }
 
-    public String getDescription() {
+    public String getDescription(){
         return description;
     }
 
-    public void setDescription(String description) {
+    public void setDescription(String description){
         this.description = description;
     }
 
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit){
+        this.unit = unit;
+    }
 }
