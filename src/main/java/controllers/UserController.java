@@ -23,11 +23,11 @@ public void setRoutes(JavalinConfig config){
     config.routes.get("/frontpage.html", ctx -> ctx.render("frontpage.html"));
 
     // US-2:
-    config.routes.get("/sign-up.html", ctx -> ctx.render("sign-up.html"));
+    config.routes.get("/sign-up", ctx -> ctx.render("sign-up.html"));
     config.routes.post("/sign-up", ctx -> signupUser(ctx));
 
     // US-3: log ind og ud
-    config.routes.get("/login.html", ctx -> ctx.render("login.html"));
+    config.routes.get("/login", ctx -> ctx.render("login.html"));
     config.routes.post("/login", ctx -> login(ctx));
     config.routes.get("/logout", ctx -> logout(ctx));
 
