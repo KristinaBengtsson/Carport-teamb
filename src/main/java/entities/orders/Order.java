@@ -11,9 +11,9 @@ public class Order {
     private Customer customer;
     private Seller seller;
     private Carport carport;
-    OrderStatus status;
+    private OrderStatus status;
     private Double totalPrice;
-    LocalDateTime date;
+    private LocalDateTime date;
     private double costPrice;
     private boolean isPaid;
     private String sellerNote;

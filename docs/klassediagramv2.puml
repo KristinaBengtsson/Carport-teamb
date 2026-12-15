@@ -1,0 +1,188 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+abstract class User {
+- userId : int
+- name : String
+- email : String
+- phoneNumber : String
+- address : String
+- password : String
+- userType : UserType
++ getUserId() : int
++ getName() : String
++ getEmail() : String
++ getPhoneNumber() : String
++ getAddress() : String
++ getPassword() : String
++ getUserType() : UserType
++ setUserId(userId : int) : void
++ setName(name : String) : void
++ setEmail(email : String) : void
++ setPhoneNumber(phoneNumber : String) : void
++ setAddress(address : String) : void
++ setPassword(password : String) : void
++ setUserType(userType : UserType) : void
+}
+
+class Customer extends User {
+}
+
+class Seller extends User {
+}
+
+class Admin extends Seller {
+}
+
+class Order {
+- orderId : int
+- customer : Customer
+- seller : Seller
+- carport : Carport
+- status : OrderStatus
+- totalPrice : Double
+- date : LocalDateTime
+- costPrice : double
+- isPaid : boolean
+- sellerNote : String
++ getOrderId() : int
++ getCustomer() : Customer
++ getSeller() : Seller
++ getCarport() : Carport
++ getStatus() : OrderStatus
++ getTotalPrice() : Double
++ getDate() : LocalDateTime
++ getCostPrice() : double
++ getIsPaid() : boolean
++ getSellerNote() : String
++ setOrderId(orderId : int) : void
++ setCustomer(customer : Customer) : void
++ setSeller(seller : Seller) : void
++ setCarport(carport : Carport) : void
++ setStatus(status : OrderStatus) : void
++ setTotalPrice(totalPrice : Double) : void
++ setDate(date : LocalDateTime) : void
++ setCostPrice(costPrice : double) : void
++ setIsPaid(isPaid : boolean) : void
++ setSellerNote(sellerNote : String) : void
+
+}
+
+enum OrderStatus {
+NEW
+PROCESSING
+PENDING
+CANCELLED
+ACCEPTED
+COMPLETED
+}
+
+class Carport {
+- carportId : int
+- length : int
+- width : int
+- height : int
+- partsList : PartsList
++ getCarportId() : int
++ getLength() : int
++ getWidth() : int
++ getHeight() : int
++ getPartsList() : PartsList
++ setCarportId(carportId : int) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
++ setPartsList(partsList : PartsList) : void
+}
+
+class PartsList {
+- partsListId : int
+- lines : List<PartsListLine>
+- totalPrice : double
++ getPartsListId() : int
++ getLines() : List<PartsListLine>
++ addLine(line : PartsListLine) : void
++ getTotalPrice() : double
++ setPartsListId(partsListId : int) : void
++ setTotalPrice(totalPrice : double) : void
++ calculateTotalPrice() : void
+}
+
+class PartsListLine {
+- partsListLineId : int
+- material : Material
+- quantity : int
+- description : String
+- unit : String
++ getPartsListLineId() : int
++ getMaterial() : Material
++ getQuantity() : int
++ getDescription() : String
++ getUnit() : String
++ calculateLinePrice() : double
++ setPartsListLineId(partsListLineId : int) : void
++ setMaterial(material : Material) : void
++ setQuantity(quantity : int) : void
++ setDescription(description : String) : void
++ setUnit(unit : String) : void
+}
+
+abstract class Material {
+- materialId : int
+- type : String
+- description : String
+- price : double
+- length : int
+- width : int
+- height : int
++ getMaterialId() : int
++ getType() : String
++ getDescription() : String
++ getPrice() : double
++ getLength() : int
++ getWidth() : int
++ getHeight() : int
++ setMaterialId(materialId : int) : void
++ setType(type : String) : void
++ setDescription(description : String) : void
++ setPrice(price : double) : void
++ setLength(length : int) : void
++ setWidth(width : int) : void
++ setHeight(height : int) : void
+}
+
+class Post extends Material {
+}
+
+class FasciaBoard extends Material {
+}
+
+class Beam extends Material {
+}
+
+class Rafter extends Material {
+}
+
+class RoofPanel extends Material {
+}
+
+enum UserType{
+CUSTOMER
+SELLER
+ADMIN
+}
+
+
+Order "1" *-- "1" Carport
+Carport "1" *-- "1" PartsList
+PartsList "1" *-- "*" PartsListLine
+PartsListLine "*" --> "1" Material
+
+Customer "1" -- "*" Order : places >
+Seller "0..1" -- "*" Order : handles >
+
+Order --> OrderStatus
+User --> UserType
+
+@enduml
