@@ -8,9 +8,5 @@ public class Admin extends Seller {
         super(userId, name, email, password, phoneNumber, address, UserType.ADMIN);
     }
 
-    public Admin(String name, String email, String password, String phoneNumber, String address) {
-        super(name, email, password, phoneNumber, address, UserType.ADMIN);
-    }
-
 
 }

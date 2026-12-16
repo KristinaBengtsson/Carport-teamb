@@ -29,8 +29,6 @@
         <p th:if="${message}" th:text="${message}"></p>
         <p th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-       <!-- <div class="title-row"><h1>Materialepriser</h1><a class="button primary" href="/admin-material-prices">Gem priser</a></div> -->
-
         <!-- Hver række har sin egen Gem -->
         <div class="title-row"><h1>Materialepriser</h1></div>
         <p class="lead">Opdatér kostpriserne, der bruges til at beregne nye carporttilbud.</p>
@@ -54,7 +52,7 @@
                         <td th:text="${m.description}">Beskrivelse</td>
                         <td th:text="${m.length} + ' cm'">300 cm</td>
                         <td>stk.</td>
-                       <!-- <td th:text="${m.price}">0.00</td> -->
+
                         <!-- én lille form pr. række -->
                         <td>
                             <form method="post" action="/admin-material-prices/update">
@@ -68,7 +66,6 @@
                 </table>
 
             </div>
-          <!--  <div class="save-row"><p>Ret en pris i tabellen, og gem dine ændringer.</p><button type="submit">Gem priser</button></div>-->
 
     </main>
     <footer th:replace="~{thymeleaf-fragment :: footer}"></footer>
