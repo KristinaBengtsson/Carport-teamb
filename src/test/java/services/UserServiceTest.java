@@ -106,17 +106,46 @@ class UserServiceTest {
 
 
     @Test
-    void passwordHasToHaveBothOneDigitAndOneLetter() throws IllegalUserDataException {
+    void passwordHasToHaveBothOneDigitAndOneLetter(){
 
         IllegalUserDataException e = assertThrows(IllegalUserDataException.class,
                 () -> userService.validatePassword("kodekode"));
         assertEquals("Adgangskoden skal indeholde mindst ét bogstav og mindst et tal.", e.getMessage());
     }
 
+    @Test
+    void userTypesWrongEmailOrPassword(){
+        IllegalUserDataException wrongEmail = assertThrows(IllegalUserDataException.class,
+                () -> userService.login("ukendt@test.dk", "julietest123"));
 
+        IllegalUserDataException wrongPassword = assertThrows(IllegalUserDataException.class,
+                () -> userService.login("julie@test.dk", "forkertkode123"));
 
+        String errorMessage = "Forkert e-mail eller adgangskode.";
+        assertEquals(errorMessage, wrongEmail.getMessage());
+        assertEquals(errorMessage, wrongPassword.getMessage());
+    }
 
+    @Test
+    void passwordHasToHashInDatabase() throws DatabaseException {
+        userService.createUser("hash bruger", "hash@test.dk", "hash12345", "12345678", "Firskovvej 18");
 
+        User user = userMapper.getUserByMail("hash@test.dk");
+        // Tjekker at password faktisk bliver hashet
+        assertNotEquals("hash12345", user.getPassword());
+        // Tjekker at passwordet er et match hvis vi tager højde for hashing
+        assertTrue(PasswordUtil.checkPassword("hash12345", user.getPassword()));
+    }
+
+    @Test
+    void existingUserPasswordHashes() throws DatabaseException {
+        User user = userService.login("julie@test.dk", "julietest123");
+
+        //Tjekker at det rigtige password giver en fejl hvis man henter det direkte, fordi at det er hashet
+        assertNotEquals("julietest123", user.getPassword());
+        //Tjekker at det rigtige password evaluares til true hvis vi bruger PasswordUtil til at tjekke det hashede password
+        assertTrue(PasswordUtil.checkPassword("julietest123", user.getPassword()));
+    }
 
 
 
