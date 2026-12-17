@@ -32,16 +32,16 @@
             <article><strong>4</strong><span>Igangværende</span></article>
             <article><strong>1</strong><span>Afsluttet</span></article>
         </div>
-        <form class="admin-filters" action="admin-orders.html">
+        <form class="admin-filters" action="/admin-orders">
             <div class="filter-grid">
                 <label>Søg efter ordre eller kunde<input type="search" placeholder="Ordrenr. eller kundenavn"></label>
                 <label>Status<select><option>Alle statusser</option><option>Ny</option><option>Under behandling</option><option>Tilbud sendt</option><option>Betalt</option><option>Afsluttet</option></select></label>
                 <label>Sælger<select><option>Alle sælgere</option><option>Ingen sælger</option><option>Mette Sørensen</option><option>Lars Holm</option></select></label>
                 <button type="submit">Anvend filtre</button>
             </div>
-            <small>Viser 8 af 8 ordrer　·　Inkluderer afsluttede ordrer　　<a href="admin-orders.html">Nulstil filtre</a></small>
+            <small>Viser 8 af 8 ordrer　·　Inkluderer afsluttede ordrer　　<a href="/admin-orders">Nulstil filtre</a></small>
         </form>
-        <div class="title-row admin-table-title"><h2>Ordreoversigt</h2><a class="button primary" href="admin-orders.html">Gem tildelinger</a></div>
+        <div class="title-row admin-table-title"><h2>Ordreoversigt</h2><a class="button primary" href="/admin-orders">Gem tildelinger</a></div>
         <div class="table-scroll admin-orders-table">
             <table>
                 <thead><tr><th>Ordrenr.</th><th>Dato</th><th>Kunde</th><th>Status ↑</th><th>Betaling</th><th>Pris inkl. moms</th><th>Sælger <span class="symbol">↕</span></th></tr></thead>

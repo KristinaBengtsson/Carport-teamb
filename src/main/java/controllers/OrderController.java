@@ -28,7 +28,7 @@ public class OrderController {
 
     public void setRoutes(JavalinConfig config){
         //US1: bestil carport
-        config.routes.get("/order-carport.html", ctx -> renderOrderCarport(ctx));
+        config.routes.get("/order-carport", ctx -> renderOrderCarport(ctx));
         config.routes.post("/order/add", ctx -> addOrder(ctx));
 
         //US4: se mine ordrer
@@ -64,6 +64,7 @@ public class OrderController {
 
     //Viser bestillingsformularen
     public void renderOrderCarport(Context ctx){
+        if (!AccessController.requireRole(ctx, UserType.CUSTOMER)) return;
         ctx.render("order-carport.html");
     }
 
