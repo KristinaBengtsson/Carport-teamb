@@ -131,7 +131,9 @@ class UserServiceTest {
         userService.createUser("hash bruger", "hash@test.dk", "hash12345", "12345678", "Firskovvej 18");
 
         User user = userMapper.getUserByMail("hash@test.dk");
-
+        // Tjekker at password faktisk bliver hashet
+        assertNotEquals("hash12345", user.getPassword());
+        // Tjekker at passwordet er et match hvis vi tager højde for hashing
         assertTrue(PasswordUtil.checkPassword("hash12345", user.getPassword()));
     }
 
@@ -139,7 +141,9 @@ class UserServiceTest {
     void existingUserPasswordHashes() throws DatabaseException {
         User user = userService.login("julie@test.dk", "julietest123");
 
+        //Tjekker at det rigtige password giver en fejl hvis man henter det direkte, fordi at det er hashet
         assertNotEquals("julietest123", user.getPassword());
+        //Tjekker at det rigtige password evaluares til true hvis vi bruger PasswordUtil til at tjekke det hashede password
         assertTrue(PasswordUtil.checkPassword("julietest123", user.getPassword()));
     }
 
