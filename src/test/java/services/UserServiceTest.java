@@ -106,19 +106,25 @@ class UserServiceTest {
 
 
     @Test
-    void passwordHasToHaveBothOneDigitAndOneLetter() throws IllegalUserDataException {
+    void passwordHasToHaveBothOneDigitAndOneLetter(){
 
         IllegalUserDataException e = assertThrows(IllegalUserDataException.class,
                 () -> userService.validatePassword("kodekode"));
         assertEquals("Adgangskoden skal indeholde mindst ét bogstav og mindst et tal.", e.getMessage());
     }
 
+    @Test
+    void userTypesWrongEmailOrPassword(){
+        IllegalUserDataException wrongEmail = assertThrows(IllegalUserDataException.class,
+                () -> userService.login("ukendt@test.dk", "julietest123"));
 
+        IllegalUserDataException wrongPassword = assertThrows(IllegalUserDataException.class,
+                () -> userService.login("julie@test.dk", "forkertkode123"));
 
-
-
-
-
+        String errorMessage = "Forkert e-mail eller adgangskode.";
+        assertEquals(errorMessage, wrongEmail.getMessage());
+        assertEquals(errorMessage, wrongPassword.getMessage());
+    }
 
 
 
