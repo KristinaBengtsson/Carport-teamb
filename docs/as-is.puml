@@ -1,0 +1,56 @@
+@startuml aktivitetsdiagram-as-is
+title AS-IS: Sådan bestiller en kunde en carport hos Fog i dag
+
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFF6D5
+skinparam ArrowColor #3B3B8F
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBorderColor #2E7D32
+
+|Kunde|
+|Webside|
+|B3 (Fogs system)|
+|Martin (sælger)|
+
+|Kunde|
+start
+:Finder Fogs hjemmeside;
+
+|Webside|
+:Viser formular med valgmuligheder;
+
+|Kunde|
+:Indtaster sine valg (mål m.m.);
+
+|Webside|
+:Sender forespørgslen som mail til Fog;
+
+|Martin (sælger)|
+:Taster oplysningerne fra mailen ind i B3;
+
+|B3 (Fogs system)|
+:Beregner stykliste, priser og tegning;
+
+|Martin (sælger)|
+if (Giver forespørgslen mening?) then (ja)
+else (nej)
+  :Ringer til kunden og afklarer;
+endif
+:Retter evt. prisen og sender tilbud på mail;
+
+|Kunde|
+:Betaler;
+stop
+
+legend right
+  <b>Martins ønsker til det nye system (TO-BE)</b>
+  • Se forespørgsler direkte i systemet
+  • Få beregnet kostpris + foreslået salgspris
+  • Kunne rette salgsprisen
+  • Ændre i lageret (priser m.v.)
+  • Have kommunikation med kunden
+  • Bekræfte ordren
+  • Mail til kunden om betaling
+  • Stykliste sendes først efter betaling
+endlegend
+@enduml

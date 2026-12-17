@@ -1,0 +1,60 @@
+@startuml aktivitetsdiagram-to-be-foerste-udkast
+title TO-BE (første udkast, før kode og analyse): Sådan skulle kunden bestille en carport
+
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFF6D5
+skinparam ArrowColor #3B3B8F
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBorderColor #2E7D32
+
+|Kunde|
+|Webside|
+|System|
+|Martin (sælger)|
+
+|Kunde|
+start
+:Finder Fogs hjemmeside;
+
+|Webside|
+:Viser valg: standard carport
+eller carport efter egne mål;
+
+|Kunde|
+:Indtaster mål i formular
+Indtaster brugerinfo;
+
+|System|
+:Beregner stykliste;
+
+|System|
+:Opretter ordre;
+
+fork
+  |Kunde|
+  :Modtager bekræftelsesmail;
+  detach
+fork again
+  |Martin (sælger)|
+  :Modtager mail om ny ordre;
+end fork
+
+|Martin (sælger)|
+:Behandler ordren;
+
+|Kunde|
+:Bliver kontaktet af sælger;
+
+|Martin (sælger)|
+:Bekræfter, redigerer eller afslår;
+
+|System|
+:Ordren godkendes eller annulleres;
+
+|Kunde|
+:Betaler;
+
+|System|
+:Tjekker at betalingen er OK;
+stop
+@enduml
