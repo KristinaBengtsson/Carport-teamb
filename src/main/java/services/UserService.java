@@ -52,12 +52,14 @@ public class UserService {
         email = email.trim().toLowerCase();
 
         User user = userMapper.getUserByMail(email);
-        String dbPassword = user.getPassword();
 
-        if (user == null || !PasswordUtil.checkPassword(password, dbPassword)) {
-            throw new IllegalUserDataException("Forkert e-mail eller adgangskode.");
+        if (user != null){
+            String dbPassword = user.getPassword();
+            if (PasswordUtil.checkPassword(password, dbPassword)){
+                return user;
+            }
         }
-        return user;
+        throw new IllegalUserDataException("Forkert e-mail eller adgangskode.");
     }
 
 
