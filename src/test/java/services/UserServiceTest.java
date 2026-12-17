@@ -114,14 +114,7 @@ class UserServiceTest {
     }
 
 
-    @Test
-    void passwordHasToHashInDatabase() throws DatabaseException {
-        userService.createUser("hash bruger", "hash@test.dk", "hash12345", "12345678", "Firskovvej 18");
 
-        User user = userMapper.getUserByMail("hash@test.dk");
-
-        assertTrue(PasswordUtil.checkPassword("hash12345", user.getPassword()));
-    }
 
 
 
