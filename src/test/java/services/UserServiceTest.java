@@ -135,6 +135,16 @@ class UserServiceTest {
         assertTrue(PasswordUtil.checkPassword("hash12345", user.getPassword()));
     }
 
+    @Test
+    void existingUserPasswordHashes() throws DatabaseException {
+        User user = userService.login("julie@test.dk", "julietest123");
+
+        assertNotEquals("julietest123", user.getPassword());
+        assertTrue(PasswordUtil.checkPassword("julietest123", user.getPassword()));
+    }
+
+
+
 
 
 }
