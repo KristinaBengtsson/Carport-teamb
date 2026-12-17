@@ -1,0 +1,88 @@
+@startuml aktivitetsdiagram-to-be
+title TO-BE: Sådan bestiller en kunde en carport i det nye system
+
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityDiamondBackgroundColor #FFF6D5
+skinparam ArrowColor #3B3B8F
+skinparam SwimlaneTitleFontStyle bold
+skinparam NoteBorderColor #2E7D32
+
+|Kunde|
+|System (webside)|
+|Martin (sælger)|
+
+|Kunde|
+start
+:Finder Fogs hjemmeside
+og vælger "Bestil carport";
+
+|System (webside)|
+if (Er kunden logget ind?) then (nej)
+  |Kunde|
+  :Logger ind eller opretter bruger;
+else (ja)
+endif
+
+|Kunde|
+repeat
+  :Udfylder bredde, længde og højde;
+  |System (webside)|
+  backward :Viser fejlbesked;
+repeat while (Er målene gyldige?) is (nej) not (ja)
+
+:Beregner stykliste, kostpris
+og standard-salgspris (40 % avance);
+:Gemmer ordren
+<b>status: Ny</b>;
+:Viser bekræftelse på siden;
+
+|Martin (sælger)|
+:Ser nye forespørgsler i systemet;
+:Tager ordren
+<b>status: Under behandling</b>;
+:Ser stykliste og kostpris;
+if (Giver ordren mening?) then (ja)
+else (nej)
+  :Ringer til kunden;
+  |Kunde|
+  :Afklarer ordren med sælgeren
+(telefonsamtale);
+  |Martin (sælger)|
+endif
+:Retter evt. salgsprisen
+(20–40 % avance);
+:Sender tilbud med pris og note;
+
+|System (webside)|
+:<b>status: Tilbud sendt</b>;
+
+|Kunde|
+:Ser tilbuddet under "Mine ordrer";
+if (Accepterer kunden tilbuddet?) then (ja)
+  |System (webside)|
+  :<b>status: Accepteret</b>;
+  |Kunde|
+  :Betaler;
+  |System (webside)|
+  :<b>status: Betalt</b>;
+  |Kunde|
+  :Ser styklisten
+  (først tilgængelig efter betaling);
+  stop
+else (nej)
+  |System (webside)|
+  :<b>status: Annulleret</b>
+  (ordren gemmes i databasen);
+  |Martin (sælger)|
+  :Kan se at ordren er annulleret;
+  stop
+endif
+
+legend right
+  <b>Andet i systemet (ikke en del af hovedflowet)</b>
+  • Kunden kan annullere ordren, indtil den er betalt
+  • Sælgeren ser ordrens status og om den er betalt
+  • Admin kan ændre materialepriser (lageret)
+  • Admin kan se alle ordrer
+endlegend
+@enduml
