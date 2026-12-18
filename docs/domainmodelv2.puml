@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+object Kunde
+Kunde : navn
+Kunde : mail
+Kunde : (password)
+
+object Admin
+Admin : mail
+Admin : password
+
+object Carport
+Carport : længde
+Carport : højde
+Carport : bredde
+
+
+object Materialer
+Materialer : type
+Materialer : pris
+object Ordre
+Ordre : status
+Ordre : samlet pris
+
+object Stykliste
+Stykliste : beskrivelse
+Stykliste : antal
+Stykliste : længde
+
+
+object Sælger
+object Tilbud
+Tilbud : pris
+Tilbud : dato
+Tilbud : status
+
+object Stolpe
+object Stern
+object Rem
+object Spær
+object Tagplader
+
+Kunde "1" --- "0..*" Ordre
+Admin "1" --- "0..*" Ordre
+Ordre "1" --- "1" Carport :contains
+Carport "1" --- "1..*" Stykliste
+
+Tilbud "1" --- "1  " Ordre :has-a
+Stykliste "1" --- "*" Materialer
+Sælger "1" --- "0..*    " Ordre
+Admin --- Materialer :manages
+
+Sælger "1" --- "0..*" Kunde :has
+Materialer --- Stolpe
+Materialer --- Stern
+Materialer --- Rem
+Materialer --- Spær
+Materialer --- Tagplader
+
+@enduml
