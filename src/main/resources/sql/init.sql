@@ -45,8 +45,8 @@ CREATE TABLE orders (
     carport_id  INTEGER NOT NULL UNIQUE REFERENCES carport (carport_id),
     status      VARCHAR(20) NOT NULL DEFAULT 'NEW'
         CHECK (status IN ('NEW', 'PROCESSING', 'PENDING', 'CANCELLED', 'ACCEPTED', 'COMPLETED')),
-    cost_price  NUMERIC(10, 2) CHECK (cost_price >= 0),
-    sales_price NUMERIC(10, 2) CHECK (sales_price >= 0),
+    cost_price  NUMERIC(10, 2) CHECK (cost_price > 0),
+    sales_price NUMERIC(10, 2) CHECK (sales_price > 0),
     is_paid     BOOLEAN NOT NULL DEFAULT FALSE,
     seller_note TEXT,
     created_at  TIMESTAMP NOT NULL DEFAULT now()

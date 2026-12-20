@@ -45,7 +45,7 @@ object Tagplader
 Kunde "1" --- "0..*" Ordre
 Admin "1" --- "0..*" Ordre
 Ordre "1" --- "1" Carport :contains
-Carport "1" --- "1..*" Stykliste
+Carport "1" --- "1" Stykliste
 
 Tilbud "1" --- "1  " Ordre :has-a
 Stykliste "1" --- "*" Materialer
