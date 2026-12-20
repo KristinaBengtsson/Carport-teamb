@@ -45,8 +45,8 @@ CREATE TABLE orders (
     carport_id  INTEGER NOT NULL UNIQUE REFERENCES carport (carport_id),
     status      VARCHAR(20) NOT NULL DEFAULT 'NEW'
         CHECK (status IN ('NEW', 'PROCESSING', 'PENDING', 'CANCELLED', 'ACCEPTED', 'COMPLETED')),
-    cost_price  NUMERIC(10, 2) CHECK (cost_price >= 0),
-    sales_price NUMERIC(10, 2) CHECK (sales_price >= 0),
+    cost_price  NUMERIC(10, 2) CHECK (cost_price > 0),
+    sales_price NUMERIC(10, 2) CHECK (sales_price > 0),
     is_paid     BOOLEAN NOT NULL DEFAULT FALSE,
     seller_note TEXT,
     created_at  TIMESTAMP NOT NULL DEFAULT now()
@@ -61,7 +61,7 @@ CREATE TABLE material (
     type        VARCHAR(30) NOT NULL
     CHECK (type IN ('post', 'fascia_board', 'beam', 'rafter', 'roof_panel')),
     description VARCHAR(100) NOT NULL,
-    price       NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
+    price       NUMERIC(10, 2) NOT NULL CHECK (price > 0),
     unit        VARCHAR(10) NOT NULL DEFAULT 'stk',
     length      INTEGER,
     width       INTEGER,
